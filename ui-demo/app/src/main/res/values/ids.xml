@@ -3,4 +3,5 @@
     <item name="test_search" type="id"/>
     <item name="test_number" type="id"/>
     <item name="test_password" type="id"/>
+    <item name="test_email" type="id"/>
 </resources>

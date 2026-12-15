@@ -21,6 +21,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
   private int category, page;
   private int pageCount = 1;
   private int ink;
+  private final boolean dark;
   private EmojiCatalog.Entry choosing;
   private final android.graphics.Typeface emojiFont;
   private final String[] names = {
@@ -55,20 +56,31 @@ public final class EmbeddedEmojiView extends LinearLayout {
     search = find;
     category = Math.max(0, Math.min(8, settings.number("emoji_category", 1)));
     setOrientation(VERTICAL);
-    boolean dark =
+    dark =
         settings.text("theme", "system").equals("dark")
             || (settings.text("theme", "system").equals("system")
                 && (getResources().getConfiguration().uiMode & 48) == 32);
-    ink = dark ? 0xffeceef4 : 0xff575c65;
+    ink = dark ? 0xfffafafa : 0xff575c65;
     setPadding(dp(8), dp(8), dp(8), dp(8));
-    setBackground(shape(dark ? 0xc5292b2f : 0xc7e3e3e5, 28));
+    setWillNotDraw(false);
     findView = text(query.isEmpty() ? getContext().getString(R.string.search_emoji) : query, 16, ink);
+    findView.setSingleLine();
+    findView.setEllipsize(android.text.TextUtils.TruncateAt.END);
     findView.setGravity(Gravity.CENTER_VERTICAL);
-    findView.setPadding(dp(16), 0, dp(16), 0);
-    findView.setBackground(shape(dark ? 0x80747578 : 0xd9f3f3f5, 24));
+    findView.setPadding(0, 0, dp(12), 0);
+    LinearLayout searchBar = new LinearLayout(context);
+    searchBar.setGravity(Gravity.CENTER_VERTICAL);
+    searchBar.setPadding(dp(7), 0, 0, 0);
+    int hint = dark ? 0xffababab : 0xff65656b;
+    findView.setTextColor(hint);
+    searchBar.addView(new EmojiPanel.CategoryIcon(context, "search", hint),
+        new LayoutParams(dp(28), dp(24)));
+    searchBar.setBackground(shape(dark ? 0x1fffffff : 0xd9f3f3f5, 24));
     findView.setContentDescription(getContext().getString(R.string.search_emoji));
     findView.setOnClickListener(v -> search.run());
-    addView(findView, new LayoutParams(-1, dp(40)));
+    searchBar.setOnClickListener(v -> search.run());
+    searchBar.addView(findView, new LayoutParams(0, -1, 1));
+    addView(searchBar, new LayoutParams(-1, dp(38)));
     grid = new LinearLayout(context) {
       private float startX, startY;
       private boolean swiping;
@@ -112,14 +124,14 @@ public final class EmbeddedEmojiView extends LinearLayout {
     LinearLayout bottom = new LinearLayout(context);
     bottom.setGravity(Gravity.CENTER_VERTICAL);
     bottom.setPadding(dp(12), 0, dp(12), 0);
-    addView(bottom, new LayoutParams(-1, dp(48)));
+    addView(bottom, new LayoutParams(-1, dp(56)));
     TextView abc = text("ABC", 17, ink);
     abc.setGravity(Gravity.CENTER_VERTICAL);
     abc.setMinWidth(dp(56));
     abc.setMinHeight(dp(44));
     abc.setOnClickListener(v -> letters.run());
     bottom.addView(abc);
-    TextView position = text("", 11, ink);
+    TextView position = text("", 11, dark ? 0xffaaaaaa : ink);
     position.setGravity(Gravity.CENTER);
     bottom.addView(position, new LayoutParams(0, -2, 1));
     position.setTag("page");
@@ -128,6 +140,17 @@ public final class EmbeddedEmojiView extends LinearLayout {
     microphone.setOnClickListener(v -> dictate.run());
     bottom.addView(microphone, new LayoutParams(dp(44), dp(44)));
     render();
+  }
+
+  @Override protected void onDraw(Canvas canvas) {
+    super.onDraw(canvas);
+    if (getWidth() == 0) return;
+    float scale = getWidth() / 1179f;
+    canvas.save();
+    canvas.scale(scale, scale);
+    KeyboardProofView.drawSurface(canvas, 0, getHeight() / scale,
+        dark ? 0xcf333333 : 0xdde3e3e5, dark, false);
+    canvas.restore();
   }
 
   private int dp(float value) {
@@ -160,6 +183,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
     categories.removeAllViews();
     List<EmojiCatalog.Entry> items =
         choosing == null ? catalog.filter(settings, category, query, settings.language()) : catalog.variants(choosing);
+    items = catalog.renderable(getContext(), items);
     int pages = Math.max(1, (items.size() + 27) / 28);
     pageCount = pages;
     page = Math.min(page, pages - 1);
@@ -173,6 +197,9 @@ public final class EmbeddedEmojiView extends LinearLayout {
         int index = page * 28 + r * 7 + col;
         TextView cell = text("", 29, Color.BLACK);
         cell.setTypeface(emojiFont);
+        cell.setSingleLine();
+        cell.setAutoSizeTextTypeUniformWithConfiguration(10, 32, 1,
+            android.util.TypedValue.COMPLEX_UNIT_DIP);
         cell.setGravity(Gravity.CENTER);
         row.addView(cell, new LayoutParams(0, -1, 1));
         cell.setClickable(true);
@@ -203,7 +230,9 @@ public final class EmbeddedEmojiView extends LinearLayout {
       EmojiPanel.CategoryIcon icon = new EmojiPanel.CategoryIcon(getContext(), "category" + i, ink);
       icon.setContentDescription(names[i]);
       icon.setSelected(category == i && query.isEmpty());
-      if (category == i && query.isEmpty()) icon.setBackground(shape(0x20575c65, 22));
+      if (category == i && query.isEmpty())
+        icon.setBackground(new InsetDrawable(shape(dark ? 0x20ffffff : 0x20575c65, 22),
+            dp(1), dp(7), dp(1), dp(7)));
       icon.setOnClickListener(
           v -> {
             category = selected;
