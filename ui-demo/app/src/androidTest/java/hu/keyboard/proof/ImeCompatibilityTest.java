@@ -512,7 +512,9 @@ public final class ImeCompatibilityTest {
     tap(127.5f, 2436);
     assertTrue(imeNode(context.getString(R.string.emoji_people))
         .performAction(AccessibilityNodeInfo.ACTION_CLICK));
-    int pages = (EmojiCatalog.get(context).filter(new KeyboardSettings(context), 1, "").size() + 27) / 28;
+    EmojiCatalog catalog = EmojiCatalog.get(context);
+    // The panel hides emoji the device font cannot draw, so count the same renderable set.
+    int pages = (catalog.renderable(context, catalog.filter(new KeyboardSettings(context), 1, "")).size() + 27) / 28;
     assertNotNull(imeNode("1 / " + pages));
     Rect first = new Rect();
     imeNode("😀").getBoundsInScreen(first);

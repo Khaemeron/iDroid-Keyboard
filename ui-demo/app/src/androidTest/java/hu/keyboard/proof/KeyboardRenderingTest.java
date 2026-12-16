@@ -88,7 +88,11 @@ public final class KeyboardRenderingTest {
       KeyboardProofView view = new KeyboardProofView(fixture());
       view.setOutput(OUTPUT);
       view.setSuggestionStrip(true);
-      view.setEditorHasText(true);
+      view.startEditor(false, false, false, "", false);
+      view.showSuggestions(new CompositionSession.Suggestions("hi", null, List.of()), null);
+      assertTrue(view.stripVisible());
+      view.showSuggestions(CompositionSession.Suggestions.NONE, null);
+      assertFalse(view.stripVisible());
       view.startEditor(false, false, true, "", false);
       view.showSuggestions(new CompositionSession.Suggestions("synthetic", "example", List.of()),
           "SYNTHETIC_CLIPBOARD");

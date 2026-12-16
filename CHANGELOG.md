@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.4-preview — 2026-12-16
+
+- Refine the keyboard's rounded corners, colours and translucency.
+- Fix the e-mail and password fields' layout.
+- Refine the emoji panel and emoji search.
+- Fix accent popup bubbles for accented letters.
+- Remove the empty suggestion strip: space is reserved only when there is content to show.
+
 ## 0.8.3-preview — 2026-11-19
 
 - Decide between an emoji tap and a hold (keyboard picker) from the touch's own

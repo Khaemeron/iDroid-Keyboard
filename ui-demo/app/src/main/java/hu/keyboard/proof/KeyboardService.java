@@ -27,6 +27,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private TextView queryLabel;
   private LinearLayout emojiResults;
   private int emojiResultOffset;
+  private HorizontalScrollView resultScroll;
   private CompositionSession.Suggestions shown = CompositionSession.Suggestions.NONE;
   private ClipboardManager clipboard;
   private final ClipboardOffer clipboardOffer = new ClipboardOffer();
@@ -277,12 +278,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private void refreshStrip() {
     if (keyboard == null) return;
     String preview = clipboardOffer.preview(clipboardAllowed(), SystemClock.elapsedRealtime());
-    boolean privateField = !inputViewActive || privateEditor(getCurrentInputEditorInfo());
-    InputConnection ic = privateField ? null : getCurrentInputConnection();
-    CharSequence before = ic == null ? null : ic.getTextBeforeCursor(1, 0);
-    CharSequence after = ic == null ? null : ic.getTextAfterCursor(1, 0);
-    keyboard.setEditorHasText(
-        (before != null && before.length() > 0) || (after != null && after.length() > 0));
+    boolean privateField = !inputViewActive || searching || privateEditor(getCurrentInputEditorInfo());
     keyboard.showSuggestions(privateField ? CompositionSession.Suggestions.NONE : shown, preview);
     applyHeight();
   }
@@ -319,10 +315,19 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     keyboard.autoShift(capitalsAtCursor());
   }
 
+  private static boolean email(EditorInfo info) {
+    if (info == null || (info.inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT)
+      return false;
+    int variation = info.inputType & InputType.TYPE_MASK_VARIATION;
+    return variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
+  }
+
   private boolean capitalsAtCursor() {
     EditorInfo info = getCurrentInputEditorInfo();
     InputConnection ic = getCurrentInputConnection();
     return !sensitive
+        && !email(info)
         && !searching
         && settings.enabled("auto_caps", true)
         && ic != null
@@ -339,6 +344,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     searching = false;
     query = "";
     if (keyboard != null) {
+      keyboard.setFieldLayout(false, false);
       keyboard.startEditor(false, false, true, "", false);
       keyboard.showSuggestions(CompositionSession.Suggestions.NONE, null);
     }
@@ -385,7 +391,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private boolean doubleSpacePeriod() {
     long now = SystemClock.uptimeMillis(), previous = lastSpace;
     lastSpace = now;
-    if (sensitive || !settings.enabled("double_space", true) || now - previous > DOUBLE_SPACE_MS)
+    if (sensitive || email(getCurrentInputEditorInfo()) || !settings.enabled("double_space", true) || now - previous > DOUBLE_SPACE_MS)
       return false;
     InputConnection ic = getCurrentInputConnection();
     CharSequence before = ic == null ? null : ic.getTextBeforeCursor(2, 0);
@@ -474,23 +480,46 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (root == null) return;
     root.removeAllViews();
     if (searching) {
-      queryLabel = new TextView(this);
-      queryLabel.setText(getString(R.string.emoji_query, query));
-      queryLabel.setTextSize(16);
-      boolean darkSearch = settings.text("theme", "system").equals("dark")
+      boolean dark = settings.text("theme", "system").equals("dark")
           || (settings.text("theme", "system").equals("system")
           && (getResources().getConfiguration().uiMode & 48) == 32);
-      queryLabel.setTextColor(darkSearch ? Color.WHITE : Color.BLACK);
-      queryLabel.setPadding(20, 12, 20, 12);
-      queryLabel.setBackgroundColor(darkSearch ? 0xff25272c : 0xffeff0f4);
+      int ink = dark ? Color.WHITE : Color.BLACK;
+      LinearLayout panel = new LinearLayout(this);
+      panel.setOrientation(LinearLayout.VERTICAL);
+      panel.setPadding(dp(12), dp(10), dp(12), dp(4));
+      var background = rounded(dark ? 0xcf333333 : 0xa6e3e3e5, 0);
+      float r = dp(26);
+      background.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+      panel.setBackground(background);
+      LinearLayout row = new LinearLayout(this);
+      row.setGravity(Gravity.CENTER_VERTICAL);
+      queryLabel = new TextView(this);
+      queryLabel.setHint(R.string.search_emoji);
+      queryLabel.setHintTextColor(dark ? 0xffc7c7cc : 0xff626268);
+      queryLabel.setTextColor(ink);
+      queryLabel.setTextSize(16);
+      queryLabel.setSingleLine();
+      queryLabel.setEllipsize(android.text.TextUtils.TruncateAt.START);
+      queryLabel.setGravity(Gravity.CENTER_VERTICAL);
+      queryLabel.setPadding(dp(14), 0, dp(14), 0);
+      queryLabel.setBackground(rounded(dark ? 0xff454545 : Color.WHITE, 20));
       queryLabel.setOnClickListener(v -> showEmoji());
-      root.addView(queryLabel);
-      HorizontalScrollView scroller = new HorizontalScrollView(this);
-      scroller.setHorizontalScrollBarEnabled(false);
+      row.addView(queryLabel, new LinearLayout.LayoutParams(0, -1, 1));
+      TextView cancel = new TextView(this);
+      cancel.setText(R.string.cancel);
+      cancel.setTextColor(dark ? 0xff68b3ff : 0xff0063cd);
+      cancel.setGravity(Gravity.CENTER);
+      cancel.setPadding(dp(10), 0, dp(4), 0);
+      cancel.setOnClickListener(v -> { query = ""; showEmoji(); });
+      row.addView(cancel, new LinearLayout.LayoutParams(-2, -1));
+      panel.addView(row, new LinearLayout.LayoutParams(-1, dp(40)));
+      resultScroll = new HorizontalScrollView(this);
+      resultScroll.setHorizontalScrollBarEnabled(false);
       emojiResults = new LinearLayout(this);
-      scroller.addView(emojiResults);
-      root.addView(scroller, new LinearLayout.LayoutParams(-1,
-          Math.round(56 * getResources().getDisplayMetrics().density)));
+      resultScroll.addView(emojiResults);
+      panel.addView(resultScroll, new LinearLayout.LayoutParams(-1, dp(52)));
+      root.addView(panel);
+      emojiResultOffset = 0;
       updateEmojiResults();
     }
     if (keyboard == null) {
@@ -512,6 +541,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
               && (cls == InputType.TYPE_CLASS_NUMBER
                   || cls == InputType.TYPE_CLASS_PHONE
                   || cls == InputType.TYPE_CLASS_DATETIME);
+      keyboard.setFieldLayout(!searching && info != null && (email(info)
+          || (cls == InputType.TYPE_CLASS_TEXT && isSensitive(info))), searching);
       keyboard.startEditor(
           capitalsAtCursor(),
           numbers,
@@ -522,10 +553,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
   }
 
-  /** Strip height, plus what an open accent popup needs above it (popup top is 138 above). */
+  /** Strip height, plus what an open accent popup needs above it (including shadow clearance). */
   private int extraHeight(int board) {
     int strip = keyboard != null && keyboard.stripVisible() ? 96 : 0;
-    return Math.round(board * (popupVisible ? Math.max(strip, 138) : strip) / 906f);
+    return Math.round(board * (popupVisible ? Math.max(strip, 156) : strip) / 906f);
   }
 
   @Override
@@ -534,7 +565,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (searching) {
       query += value;
       emojiResultOffset = 0;
-      queryLabel.setText(getString(R.string.emoji_query, query));
       updateEmojiResults();
       return;
     }
@@ -549,7 +579,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (searching) {
       query = removeLast(query);
       emojiResultOffset = 0;
-      queryLabel.setText(getString(R.string.emoji_query, query));
       updateEmojiResults();
       return;
     }
@@ -661,20 +690,39 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
   }
 
+  private int dp(int value) {
+    return Math.round(value * getResources().getDisplayMetrics().density);
+  }
+
+  private android.graphics.drawable.GradientDrawable rounded(int color, int radius) {
+    var shape = new android.graphics.drawable.GradientDrawable();
+    shape.setColor(color);
+    shape.setCornerRadius(dp(radius));
+    return shape;
+  }
+
   private void updateEmojiResults() {
     if (emojiResults == null) return;
     emojiResults.removeAllViews();
-    if (query.trim().isEmpty()) return;
+    queryLabel.setText(query);
+    resultScroll.scrollTo(0, 0);
     EmojiCatalog catalog = EmojiCatalog.get(this);
     int shown = 0;
     int seen = 0;
     boolean more = false;
-    for (EmojiCatalog.Entry item : catalog.filter(settings, 1, query, settings.language())) {
+    List<EmojiCatalog.Entry> matches = catalog.filter(settings, 1, query.trim(), settings.language());
+    if (query.trim().isEmpty()) {
+      var recent = catalog.filter(settings, 0, "");
+      if (!recent.isEmpty()) matches = recent;
+    }
+    for (EmojiCatalog.Entry item : catalog.renderable(this, matches)) {
       if (seen++ < emojiResultOffset) continue;
       if (shown == 40) { more = true; break; }
       TextView result = new TextView(this);
       result.setText(item.emoji);
-      result.setTextSize(28);
+      result.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 28);
+      result.setIncludeFontPadding(false);
+      result.setSingleLine();
       result.setTypeface(EmojiCatalog.font(this));
       result.setGravity(Gravity.CENTER);
       result.setContentDescription(item.keywords(settings.language()));
@@ -695,6 +743,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       TextView next = new TextView(this);
       next.setText(more ? "…" : "↺");
       next.setTextSize(24);
+      next.setTextColor(queryLabel.getCurrentTextColor());
       next.setGravity(Gravity.CENTER);
       final boolean hasMore = more;
       next.setOnClickListener(v -> { emojiResultOffset = hasMore ? emojiResultOffset + 40 : 0; updateEmojiResults(); });
@@ -704,8 +753,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (shown == 0) {
       TextView empty = new TextView(this);
       empty.setText(R.string.no_results);
+      empty.setTextColor(queryLabel.getCurrentTextColor());
       empty.setGravity(Gravity.CENTER_VERTICAL);
-      emojiResults.addView(empty);
+      empty.setPadding(dp(12), 0, 0, 0);
+      emojiResults.addView(empty, new LinearLayout.LayoutParams(-2, -1));
     }
   }
 

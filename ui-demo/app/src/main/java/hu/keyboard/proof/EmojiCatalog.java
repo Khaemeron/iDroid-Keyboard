@@ -185,6 +185,22 @@ public final class EmojiCatalog {
         .replaceAll("\\p{M}", "");
   }
 
+  // Keep the full catalog for other devices and imported fonts. Avoid empty boxes in the IME.
+  private final android.graphics.Paint glyphPaint = new android.graphics.Paint();
+  private final Map<String, Boolean> supported = new HashMap<>();
+
+  List<Entry> renderable(Context context, List<Entry> entries) {
+    Typeface face = font(context);
+    if (glyphPaint.getTypeface() != face) {
+      supported.clear();
+      glyphPaint.setTypeface(face);
+    }
+    List<Entry> visible = new ArrayList<>();
+    for (Entry entry : entries)
+      if (supported.computeIfAbsent(entry.emoji, glyphPaint::hasGlyph)) visible.add(entry);
+    return visible;
+  }
+
   private static Typeface cachedFont;
   private static long fontStamp;
 

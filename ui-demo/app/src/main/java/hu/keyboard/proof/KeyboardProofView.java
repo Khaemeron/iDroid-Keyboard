@@ -64,7 +64,7 @@ public final class KeyboardProofView extends View {
   }
 
   private Output output;
-  private boolean imeMode, privateEditor, numericEditor, stripShown, editorHasText;
+  private boolean imeMode, privateEditor, numericEditor, stripShown, addressKeys, emojiSearch;
   private String enterLabel = "";
   // Search, Go, Send and Done draw as a blue key with a white label, as on iOS.
   private boolean primaryEnter;
@@ -85,12 +85,12 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
-  /** The strip shows once the field holds text (or a clip is offered), not in an empty field. */
+  /** Only reserve space when there is content to draw. */
   public boolean stripVisible() {
     if (!imeMode || privateEditor) return false;
     return dictation != null
         || stripShown
-            && (editorHasText || !suggestions.typed().isEmpty() || clipPreview != null);
+            && (!suggestions.typed().isEmpty() || clipPreview != null);
   }
 
   public void setBlurred(boolean value) {
@@ -106,11 +106,10 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
-  public void setEditorHasText(boolean value) {
-    if (editorHasText != value) {
-      editorHasText = value;
-      invalidate();
-    }
+  public void setFieldLayout(boolean address, boolean search) {
+    addressKeys = address;
+    emojiSearch = search;
+    invalidate();
   }
 
   public void showSuggestions(CompositionSession.Suggestions value, String clip) {
@@ -320,7 +319,7 @@ public final class KeyboardProofView extends View {
   /** Applies the active language to the generated base rows and builds accent choices. */
   private void ensureLayout() {
     Languages.Language language = settings.current();
-    String layout = settings.layout(), wanted = language.code() + layout;
+    String layout = settings.layout(), wanted = language.code() + layout + addressKeys;
     if (wanted.equals(layoutKey)) return;
     layoutKey = wanted;
     Map<String, String> moves = MOVES.get(layout);
@@ -332,6 +331,14 @@ public final class KeyboardProofView extends View {
       else if (k.rect.top < 1950) middle.add(k);
     }
     for (Key k : baseRows) {
+      if (addressKeys && k.label.equals("space")) {
+        // Keep the outside controls fixed. Drawing and hit testing share these bounds.
+        RectF r = k.rect;
+        result.add(new Key("space", new RectF(r.left, r.top, r.right - 268, r.bottom)));
+        result.add(new Key("@", new RectF(r.right - 252, r.top, r.right - 134, r.bottom)));
+        result.add(new Key(".", new RectF(r.right - 118, r.top, r.right, r.bottom)));
+        continue;
+      }
       String label = moves.getOrDefault(k.label, k.label);
       if (extra != null && middle.contains(k)) continue;
       result.add(label.equals(k.label) ? k : new Key(label, k.rect));
@@ -378,7 +385,7 @@ public final class KeyboardProofView extends View {
     if (drawingBoard && isDark()) {
       if (color == Color.BLACK) color = Color.WHITE;
       else if (color == Color.WHITE) color = 0xe0444548;
-      else if (color == BOARD) color = blurred ? 0x9c292b2f : 0xf0292b2f;
+      else if (color == BOARD) color = blurred ? 0xcf333333 : 0xfc2c2c2c;
       else if (color == Color.rgb(183, 184, 190)) color = 0x665a5b5e;
       else if (color == Color.rgb(230, 231, 235)) color = 0xa088898c;
       else if (color == Color.rgb(211, 212, 218)) color = 0x716b6c6f;
@@ -470,48 +477,41 @@ public final class KeyboardProofView extends View {
     return new String[] {"A", "E", "O", "U"}[i - 3];
   }
 
+  // Coordinates use the same 1179-unit width on both the keyboard and the emoji panel.
+  static void drawSurface(Canvas c, float top, float bottom, int tint, boolean dark, boolean joined) {
+    Path outline = new Path();
+    float shoulder = joined ? 0 : 86;
+    outline.moveTo(shoulder, top);
+    outline.cubicTo(shoulder * .32f, top, 0, top + shoulder * .28f, 0, top + shoulder * 1.24f);
+    outline.lineTo(0, bottom - 208);
+    outline.cubicTo(0, bottom - 67, 37, bottom, 144, bottom);
+    outline.lineTo(W - 144, bottom);
+    outline.cubicTo(W - 37, bottom, W, bottom - 67, W, bottom - 208);
+    outline.lineTo(W, top + shoulder * 1.24f);
+    outline.cubicTo(W, top + shoulder * .28f, W - shoulder * .32f, top, W - shoulder, top);
+    outline.close();
+    Paint surface = new Paint(Paint.ANTI_ALIAS_FLAG);
+    surface.setColor(tint);
+    c.drawPath(outline, surface);
+    if (joined) return;
+    surface.setStyle(Paint.Style.STROKE);
+    surface.setStrokeWidth(2);
+    surface.setShader(new LinearGradient(0, top, 0, top + 164,
+        dark ? 0x21ffffff : 0x99ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
+    c.drawPath(outline, surface);
+  }
+
   private void drawBoard(Canvas c) {
-    // Sampled outline coordinates, in the original image's 1179px space.
-    float t = 1652 - (stripVisible() ? STRIP : 0);
-    Path p = new Path();
-    p.moveTo(82, t);
-    p.cubicTo(48, t, 0, t + 18, 0, t + 108);
-    p.lineTo(0, 2348);
-    p.cubicTo(0, 2476, 40, 2530, 137, 2556);
-    p.lineTo(1042, 2556);
-    p.cubicTo(1139, 2530, 1179, 2476, 1179, 2348);
-    p.lineTo(1179, t + 108);
-    p.cubicTo(1179, t + 18, 1131, t, 1097, t);
-    p.close();
     boolean dark = isDark();
+    float top = emojiSearch ? PANEL_TOP : 1652 - (stripVisible() ? STRIP : 0);
     fill(BOARD);
-    c.drawPath(p, paint);
-    paint.setStyle(Paint.Style.STROKE);
-    paint.setStrokeWidth(dark ? 1.1f : 1.5f);
-    paint.setColor(dark ? 0x6656575a : 0x66a7a7aa);
-    c.drawPath(p, paint);
-    // Fine white bevel along the top rim.
-    Path rim = new Path();
-    rim.moveTo(2, t + 106);
-    rim.cubicTo(2, t + 21, 48, t + 3, 82, t + 3);
-    rim.lineTo(1097, t + 3);
-    rim.cubicTo(1130, t + 3, 1177, t + 21, 1177, t + 106);
-    paint.setColor(dark ? 0x556e7073 : 0x99ffffff);
-    paint.setStrokeWidth(dark ? 1.6f : 2);
-    c.drawPath(rim, paint);
+    drawSurface(c, top, H, paint.getColor(), dark, emojiSearch);
     if (stripVisible()) drawStrip(c, dark);
     for (Key k : keys(page)) {
       boolean down = pressed == k || (popupKey != null && k.label.equals(popupKey));
-      boolean utility =
-          k.label.equals("shift")
-              || k.label.equals("delete")
-              || k.label.equals("123")
-              || k.label.equals("#+=")
-              || k.label.equals("return")
-              || k.label.equals("space");
       int keyColor =
           dark
-              ? (down ? 0xa088898c : (utility ? 0x80747578 : 0x706c6d70))
+              ? (down ? 0x55ffffff : 0x2affffff)
               : (down ? 0xe6d9d9dc : blurred ? 0xc8ffffff : 0xf0ffffff);
       boolean blue = blueEnter(k);
       if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
@@ -528,8 +528,17 @@ public final class KeyboardProofView extends View {
         else drawKeyIcon(c, k);
       } else drawKeyLabel(c, k);
     }
-    if (settings.enabled("emoji", true) && !privateEditor) drawEmoji(c);
-    drawMicrophone(c);
+    if (imeMode && privateEditor) {
+      c.save();
+      c.translate(127.5f, 2436);
+      stroke(4);
+      c.drawCircle(0, 0, 35, paint);
+      c.drawOval(-15, -35, 15, 35, paint);
+      c.drawLine(-32, -12, 32, -12, paint);
+      c.drawLine(-32, 12, 32, 12, paint);
+      c.restore();
+    } else if (settings.enabled("emoji", true)) drawEmoji(c);
+    if (!privateEditor && !emojiSearch) drawMicrophone(c);
     if (pressed != null && popupKey == null) drawKeyPreview(c, pressed, dark);
   }
 
@@ -654,7 +663,7 @@ public final class KeyboardProofView extends View {
       return;
     if (page.equals("letters") && !upper) label = label.toLowerCase(locale());
     float keyHeight = k.rect.height(), headTop = k.rect.top - keyHeight * 1.18f;
-    float limit = 1652 - (imeMode && stripShown ? STRIP : 0);
+    float limit = PANEL_TOP - (stripVisible() ? STRIP : 0);
     if (headTop < limit) return;
     float half = k.rect.width() * 0.78f;
     float left = Math.max(4, k.rect.centerX() - half), right = Math.min(W - 4, left + 2 * half);
@@ -793,9 +802,9 @@ public final class KeyboardProofView extends View {
   private void drawEmoji(Canvas c) {
     c.save();
     c.translate(127.5f, 2436);
-    stroke(5f);
-    c.drawCircle(0, 0, 35, paint);
     fill(Color.BLACK);
+    c.drawCircle(0, 0, 39, paint);
+    fill(isDark() ? 0xff2c2c2c : 0xffeeeeef);
     c.drawOval(new RectF(-15, -15.5f, -6, -4.5f), paint);
     c.drawOval(new RectF(6, -15.5f, 15, -4.5f), paint);
     Path mouth = new Path();
@@ -814,7 +823,8 @@ public final class KeyboardProofView extends View {
     lower.close();
     c.drawPath(lower, paint);
     c.restore();
-    stroke(4.2f);
+    paint.setStyle(Paint.Style.STROKE);
+    paint.setStrokeWidth(4.2f);
     c.drawPath(mouth, paint);
     c.restore();
   }
@@ -851,23 +861,14 @@ public final class KeyboardProofView extends View {
   private void drawPopup(Canvas c) {
     Popup popup = popups().get(popupKey);
     if (popup == null) return;
-    fill(Color.WHITE);
-    paint.setShadowLayer(14, 0, 3, 0x07000000);
-    c.drawRoundRect(popup.rect, 58, 58, paint);
+    fill(isDark() ? 0xff454545 : Color.WHITE);
+    paint.setShadowLayer(14, 0, 3, 0x40000000);
+    c.drawRoundRect(popup.rect, 52, 52, paint);
     paint.clearShadowLayer();
-    // The original has a faint cyan reflection near its upper-right edge.
-    fill(Color.WHITE);
-    paint.setShader(
-        new LinearGradient(
-            popup.rect.right - 230,
-            popup.rect.top,
-            popup.rect.right,
-            popup.rect.top + 180,
-            new int[] {0x00e7ffff, 0x66e7ffff, 0x00e7ffff},
-            null,
-            Shader.TileMode.CLAMP));
-    c.drawRoundRect(popup.rect, 58, 58, paint);
-    paint.setShader(null);
+    paint.setStyle(Paint.Style.STROKE);
+    paint.setStrokeWidth(1.5f);
+    paint.setColor(isDark() ? 0x30ffffff : 0x16000000);
+    c.drawRoundRect(popup.rect, 52, 52, paint);
     for (int i = 0; i < popup.cells.size(); i++) {
       Key cell = popup.cells.get(i);
       if (i == popupSelection) {
@@ -1094,11 +1095,14 @@ public final class KeyboardProofView extends View {
         return true;
       }
       if (y >= 2370) {
-        if (x > 970 && imeMode) output.dictate();
+        if (x > 970 && imeMode) {
+          if (!privateEditor && !emojiSearch) output.dictate();
+        }
         else if (x > 970)
           Toast.makeText(
                   getContext(), getContext().getString(R.string.preview_no_dictation), Toast.LENGTH_SHORT)
               .show();
+        else if (x < 220 && imeMode && privateEditor) output.keyboardPicker();
         else if (x < 220 && settings.enabled("emoji", true) && !privateEditor) {
           if (imeMode) {
             // Open emoji on release; a hold lists the other keyboards instead. The choice is made

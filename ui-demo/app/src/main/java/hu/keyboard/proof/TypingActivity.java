@@ -45,6 +45,8 @@ public final class TypingActivity extends Activity {
         InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
         EditorInfo.IME_ACTION_DONE,
         1);
+    field(content, "E-mail", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+        EditorInfo.IME_ACTION_GO, 1);
     setContentView(scroll);
   }
 
@@ -55,7 +57,8 @@ public final class TypingActivity extends Activity {
     parent.addView(label);
     EditText field = new EditText(this);
     field.setContentDescription(name);
-    field.setId(action == EditorInfo.IME_ACTION_SEARCH ? R.id.test_search
+    field.setId(action == EditorInfo.IME_ACTION_GO ? R.id.test_email
+        : action == EditorInfo.IME_ACTION_SEARCH ? R.id.test_search
         : action == EditorInfo.IME_ACTION_NEXT ? R.id.test_number
         : action == EditorInfo.IME_ACTION_DONE ? R.id.test_password : R.id.test_message);
     field.setInputType(type);
