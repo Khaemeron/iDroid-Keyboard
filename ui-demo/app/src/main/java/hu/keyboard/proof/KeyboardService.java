@@ -155,6 +155,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void onDestroy() {
+    stripHandler.removeCallbacks(releaseStrip);
     inputViewActive = false;
     WindowManager wm = getSystemService(WindowManager.class);
     if (wm != null) wm.removeCrossWindowBlurEnabledListener(blurListener);
@@ -280,7 +281,34 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     String preview = clipboardOffer.preview(clipboardAllowed(), SystemClock.elapsedRealtime());
     boolean privateField = !inputViewActive || searching || privateEditor(getCurrentInputEditorInfo());
     keyboard.showSuggestions(privateField ? CompositionSession.Suggestions.NONE : shown, preview);
+    stripHandler.removeCallbacks(releaseStrip);
+    if (privateField || !stripEnabled()) keyboard.releaseStripRoom();
+    else if (keyboard.stripHeldOnly()) {
+      if (fieldHasText()) stripHandler.postDelayed(releaseStrip, STRIP_IDLE_MS);
+      else keyboard.releaseStripRoom();
+    }
     applyHeight();
+  }
+
+  private static final long STRIP_IDLE_MS = 2000;
+  private final android.os.Handler stripHandler =
+      new android.os.Handler(android.os.Looper.getMainLooper());
+  private final Runnable releaseStrip =
+      () -> {
+        if (keyboard != null && keyboard.releaseStripRoom()) applyHeight();
+      };
+
+  private boolean fieldHasText() {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null) return false;
+    return hasLetterOrDigit(ic.getTextBeforeCursor(64, 0))
+        || hasLetterOrDigit(ic.getTextAfterCursor(64, 0));
+  }
+
+  private static boolean hasLetterOrDigit(CharSequence text) {
+    if (text == null) return false;
+    for (int i = 0; i < text.length(); i++) if (Character.isLetterOrDigit(text.charAt(i))) return true;
+    return false;
   }
 
   /** Resizes the window when the strip or the accent popup room appears or goes away. */
@@ -337,6 +365,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void onFinishInputView(boolean finishing) {
+    stripHandler.removeCallbacks(releaseStrip);
     inputViewActive = false;
     clipboardOffer.clear();
     endDictation();

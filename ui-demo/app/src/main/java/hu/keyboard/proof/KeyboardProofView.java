@@ -85,12 +85,28 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
-  /** Only reserve space when there is content to draw. */
+  private boolean stripLatched;
+
+  /** True while the strip's room is kept only because a word was shown earlier in this field. */
+  public boolean stripHeldOnly() {
+    return stripLatched && suggestions.typed().isEmpty() && clipPreview == null;
+  }
+
+  /** Lets go of the kept room; returns whether the strip's visibility changed. */
+  public boolean releaseStripRoom() {
+    if (!stripLatched) return false;
+    boolean was = stripVisible();
+    stripLatched = false;
+    invalidate();
+    return was != stripVisible();
+  }
+
+  /** Only reserve space when there is content to draw, or while the field has shown it. */
   public boolean stripVisible() {
     if (!imeMode || privateEditor) return false;
     return dictation != null
         || stripShown
-            && (!suggestions.typed().isEmpty() || clipPreview != null);
+            && (stripLatched || !suggestions.typed().isEmpty() || clipPreview != null);
   }
 
   public void setBlurred(boolean value) {
@@ -115,6 +131,7 @@ public final class KeyboardProofView extends View {
   public void showSuggestions(CompositionSession.Suggestions value, String clip) {
     suggestions = value == null ? CompositionSession.Suggestions.NONE : value;
     clipPreview = clip;
+    if (!privateEditor && stripShown && (!suggestions.typed().isEmpty() || clip != null)) stripLatched = true;
     invalidate();
   }
 
@@ -160,6 +177,7 @@ public final class KeyboardProofView extends View {
     upper = capitals;
     caps = false;
     privateEditor = sensitive;
+    stripLatched = false;
     numericEditor = numbers;
     stripSlot = -1;
     suggestions = CompositionSession.Suggestions.NONE;

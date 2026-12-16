@@ -425,6 +425,30 @@ public final class ImeCompatibilityTest {
   }
 
   @Test
+  public void stripStaysBetweenWords() throws Exception {
+    prefs.edit().putBoolean("suggestions", true).putBoolean("clipboard_suggest", false).commit();
+    focus(R.id.test_password);
+    EditText field = focus(R.id.test_message);
+    int base = keyboardBounds().height();
+    key("H", false);
+    expect(field, "h");
+    int expanded = keyboardBounds().height();
+    assertTrue(expanded > base);
+    key("space", false);
+    expect(field, "h ");
+    assertEquals(expanded, keyboardBounds().height());
+    SystemClock.sleep(2300);
+    assertEquals(base, keyboardBounds().height());
+    key("A", false);
+    expect(field, "h a");
+    assertEquals(expanded, keyboardBounds().height());
+    instrumentation.runOnMainSync(() -> field.getText().clear());
+    instrumentation.waitForIdleSync();
+    SystemClock.sleep(300);
+    assertEquals(base, keyboardBounds().height());
+  }
+
+  @Test
   public void literalTypingDeleteAndSelectionReplacement() throws Exception {
     EditText field = focus(R.id.test_message);
     for (char ch : "HELLO".toCharArray()) key(String.valueOf(ch), false);
