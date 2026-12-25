@@ -16,6 +16,7 @@
 - Next-word and swipe alternatives, symbols on held letters, stronger autocorrect, personal words,
   drag-back restore for Backspace swipes, push-to-join for split, a continuous emoji pager and a
   high refresh rate request.
+- Hold characters are hidden on the keys unless switched on in Settings.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

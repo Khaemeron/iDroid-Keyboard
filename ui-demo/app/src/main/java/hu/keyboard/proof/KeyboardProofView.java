@@ -849,7 +849,8 @@ public final class KeyboardProofView extends View {
         paint.setColor(dark ? 0x818b8c8f : 0x99c7c7ca);
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       }
-      if (symbolHold() && page.equals("letters") && symbolFor(k) != null) {
+      if (settings.enabled("key_hints", false) && symbolHold() && page.equals("letters")
+          && symbolFor(k) != null) {
         paint.clearShadowLayer();
         fill(Color.BLACK);
         paint.setAlpha(110);

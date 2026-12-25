@@ -256,4 +256,5 @@
     <string name="high_refresh">"Hoge verversingssnelheid"</string>
     <string name="my_words">"Mijn woorden"</string>
     <string name="my_words_hint">"Eén woord per regel; nooit gecorrigeerd"</string>
+    <string name="key_hints">"Vasthoudtekens op de toetsen tonen"</string>
 </resources>

@@ -256,4 +256,5 @@
     <string name="high_refresh">"Magas képfrissítés"</string>
     <string name="my_words">"Saját szavak"</string>
     <string name="my_words_hint">"Soronként egy szó; ezeket nem javítja"</string>
+    <string name="key_hints">"Nyomva tartási karakterek a billentyűkön"</string>
 </resources>

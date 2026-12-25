@@ -271,4 +271,5 @@
     <string name="high_refresh">"High refresh rate"</string>
     <string name="my_words">"My words"</string>
     <string name="my_words_hint">"One word per line; these are never corrected"</string>
+    <string name="key_hints">"Show hold characters on keys"</string>
 </resources>

@@ -256,4 +256,5 @@
     <string name="high_refresh">"Frecuencia de actualización alta"</string>
     <string name="my_words">"Mis palabras"</string>
     <string name="my_words_hint">"Una palabra por línea; nunca se corrigen"</string>
+    <string name="key_hints">"Mostrar en las teclas los caracteres ocultos"</string>
 </resources>

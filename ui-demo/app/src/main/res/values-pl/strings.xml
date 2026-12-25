@@ -256,4 +256,5 @@
     <string name="high_refresh">"Wysoka częstotliwość odświeżania"</string>
     <string name="my_words">"Moje słowa"</string>
     <string name="my_words_hint">"Jedno słowo w wierszu; bez poprawiania"</string>
+    <string name="key_hints">"Pokazuj znaki przytrzymania na klawiszach"</string>
 </resources>

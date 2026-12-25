@@ -453,6 +453,7 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.next_word), "predictions", true);
     toggle(getString(R.string.strong_correct), "strong_correct", true);
     toggle(getString(R.string.symbol_hold), "symbol_hold", true);
+    toggle(getString(R.string.key_hints), "key_hints", false);
     toggle(getString(R.string.high_refresh), "high_refresh", true);
     row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
     toggle(getString(R.string.autocomplete), "autocomplete", true);
