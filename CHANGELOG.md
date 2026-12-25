@@ -7,6 +7,8 @@
 - Extra long-press symbols for English letters, currency and dash keys.
 - Every accented form on long press; E-ink theme, frosted Glass, key shadows and a tapered swipe trail.
 - Hold emoji for Switch input or Tools (translate via an installed app, editing, cursor, settings).
+- Landscape layout without stretched glyphs, one-handed modes, Duskwolf and AMOLED themes, popup and
+  emoji animations, Backspace swipe with Undo, text replacements and key sound volume.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

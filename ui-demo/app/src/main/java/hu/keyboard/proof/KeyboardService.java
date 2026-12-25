@@ -35,6 +35,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private long lastSpace;
   // The last swiped word: the next letter adds a space after it, Backspace removes it whole.
   private String swiped;
+  // Words wiped by Backspace, newest first, kept only while this field is open.
+  private final java.util.ArrayDeque<String> wiped = new java.util.ArrayDeque<>();
   private static final long DOUBLE_SPACE_MS = 700;
   private final ClipboardManager.OnPrimaryClipChangedListener clipListener = this::clipChanged;
   private Dictation dictation;
@@ -202,6 +204,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     endDictation();
     query = "";
     swiped = null;
+    forgetWiped();
     searching = false;
     popupVisible = false;
     sensitive = isSensitive(info);
@@ -268,7 +271,16 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       panel.add(getString(android.R.string.copy), () -> edit(android.R.id.copy));
       panel.add(getString(android.R.string.cut), () -> edit(android.R.id.cut));
       panel.add(getString(android.R.string.paste), () -> edit(android.R.id.paste));
-      panel.add(getString(R.string.undo), () -> edit(android.R.id.undo));
+      panel.add(getString(R.string.undo), () -> {
+        if (wiped.isEmpty()) edit(android.R.id.undo);
+        else undoDelete();
+      });
+      panel.add(getString(R.string.one_handed), () -> {
+        String now = settings.text("one_handed", "off");
+        settings.prefs.edit().putString("one_handed",
+            now.equals("off") ? "right" : now.equals("right") ? "left" : "off").apply();
+        showLetters(true);
+      });
       panel.add("\u25c0", () -> cursor(-1));
       panel.add("\u25b6", () -> cursor(1));
       panel.add(getString(R.string.settings), () -> startActivity(
@@ -277,6 +289,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     panel.add("ABC", () -> showLetters(true));
     root.removeAllViews();
     root.addView(panel, new LinearLayout.LayoutParams(-1, boardHeight()));
+    if (settings.animate()) {
+      panel.setAlpha(0);
+      panel.setTranslationY(dp(24));
+      panel.animate().alpha(1).translationY(0).setDuration(140);
+    }
   }
 
   private void edit(int action) {
@@ -391,7 +408,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     super.onComputeInsets(insets);
     if (keyboard == null || keyboard.getParent() != root || searching) return;
     int board = boardHeight(), above = keyboard.getLayoutParams().height - board;
-    int hidden = above - (keyboard.stripVisible() ? Math.round(board * 96f / 906f) : 0);
+    int hidden = above - (keyboard.stripVisible() ? Math.round(board * keyboard.strip() / 906f) : 0);
     if (hidden <= 0) return;
     insets.contentTopInsets += hidden;
     insets.visibleTopInsets += hidden;
@@ -480,6 +497,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       }
       swiped = null;
     }
+    if (!wiped.isEmpty()) forgetWiped();
+    if (!value.codePoints().allMatch(Character::isLetterOrDigit) && !value.equals("'")) replaceShortcut();
     if (value.equals(" ") && doubleSpacePeriod()) return;
     composition.type(value, x, y);
   }
@@ -551,7 +570,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     android.graphics.drawable.GradientDrawable shape =
         new android.graphics.drawable.GradientDrawable();
     shape.setColor(Color.TRANSPARENT);
-    shape.setCornerRadius(width() * 96f / 1179f);
+    shape.setCornerRadius(settings.landscape() ? dp(8) : width() * 96f / 1179f);
     window.setBackgroundDrawable(shape);
     float density = getResources().getDisplayMetrics().density;
     boolean glass = settings.text("theme", "system").equals("glass");
@@ -566,7 +585,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   private int boardHeight() {
     int wanted = Math.round(width() * 906f / 1179f * settings.number("height", 100) / 100f);
-    return Math.min(wanted, Math.round(getResources().getDisplayMetrics().heightPixels * 0.44f));
+    return Math.min(wanted,
+        Math.round(getResources().getDisplayMetrics().heightPixels * (settings.landscape() ? 0.52f : 0.44f)));
   }
 
   @Override
@@ -674,7 +694,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   /** Strip height, plus what an open accent popup needs above it (including shadow clearance). */
   private int extraHeight(int board) {
-    int strip = keyboard != null && keyboard.stripVisible() ? 96 : 0;
+    int strip = keyboard != null && keyboard.stripVisible() ? keyboard.strip() : 0;
     return Math.round(board * (popupVisible ? Math.max(strip, 460) : strip) / 906f);
   }
 
@@ -757,7 +777,52 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     while (start > 0 && Character.isLetterOrDigit(value.codePointBefore(start)))
       start = value.offsetByCodePoints(start, -1);
     if (start == end) start = removeLast(value.substring(0, end)).length();
-    ic.deleteSurroundingText(value.length() - start, 0);
+    String removed = value.substring(start);
+    ic.deleteSurroundingText(removed.length(), 0);
+    if (!privateEditor(getCurrentInputEditorInfo())) {
+      wiped.push(removed);
+      while (wiped.size() > 30) wiped.removeLast();
+      if (keyboard != null) keyboard.setUndoable(true);
+      applyHeight();
+    }
+  }
+
+  private void forgetWiped() {
+    wiped.clear();
+    if (keyboard != null) keyboard.setUndoable(false);
+  }
+
+  @Override
+  public void undoDelete() {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null || wiped.isEmpty()) return;
+    composition.finish();
+    ic.commitText(wiped.pop(), 1);
+    if (wiped.isEmpty()) forgetWiped();
+    applyHeight();
+  }
+
+  /** Swaps a finished shortcut such as "omw" for the user's own expansion. */
+  private void replaceShortcut() {
+    if (sensitive || !settings.enabled("auto_replace", true)) return;
+    String list = settings.text("replacements", "");
+    InputConnection ic = getCurrentInputConnection();
+    CharSequence before = list.isEmpty() || ic == null ? null : ic.getTextBeforeCursor(64, 0);
+    if (before == null) return;
+    String text = before.toString();
+    int start = text.length();
+    while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) start--;
+    String typed = text.substring(start);
+    if (typed.isEmpty()) return;
+    for (String line : list.split("\n")) {
+      int split = line.indexOf('=');
+      if (split > 0 && line.substring(0, split).trim().equalsIgnoreCase(typed)) {
+        composition.finish();
+        ic.deleteSurroundingText(typed.length(), 0);
+        ic.commitText(line.substring(split + 1).trim(), 1);
+        return;
+      }
+    }
   }
 
   @Override

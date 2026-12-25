@@ -225,4 +225,12 @@
     <string name="translate">"Traduire"</string>
     <string name="undo">"Annuler"</string>
     <string name="key_shadows">"Ombres des touches"</string>
+    <string name="one_handed">"Mode une main"</string>
+    <string name="left">"Gauche"</string>
+    <string name="right">"Droite"</string>
+    <string name="animations">"Animations"</string>
+    <string name="auto_replace">"Remplacement automatique"</string>
+    <string name="replacements">"Remplacements de texte"</string>
+    <string name="replacements_hint">"Un par ligne : raccourci=texte"</string>
+    <string name="sound_volume">"Volume des sons"</string>
 </resources>

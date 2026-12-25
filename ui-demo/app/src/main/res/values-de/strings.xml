@@ -225,4 +225,12 @@
     <string name="translate">"Übersetzen"</string>
     <string name="undo">"Rückgängig"</string>
     <string name="key_shadows">"Tastenschatten"</string>
+    <string name="one_handed">"Einhandmodus"</string>
+    <string name="left">"Links"</string>
+    <string name="right">"Rechts"</string>
+    <string name="animations">"Animationen"</string>
+    <string name="auto_replace">"Automatisch ersetzen"</string>
+    <string name="replacements">"Textersetzungen"</string>
+    <string name="replacements_hint">"Eine pro Zeile: Kürzel=Text"</string>
+    <string name="sound_volume">"Tonlautstärke"</string>
 </resources>

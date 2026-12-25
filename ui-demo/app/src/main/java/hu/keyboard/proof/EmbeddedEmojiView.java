@@ -98,14 +98,22 @@ public final class EmbeddedEmojiView extends LinearLayout {
       }
 
       @Override public boolean onTouchEvent(MotionEvent event) {
-        if (event.getActionMasked() == MotionEvent.ACTION_UP && swiping) {
-          float dx = event.getX() - startX;
-          if (Math.abs(dx) > dp(32)) {
-            page = Math.max(0, Math.min(pageCount - 1, page + (dx < 0 ? 1 : -1)));
+        if (event.getActionMasked() == MotionEvent.ACTION_MOVE && swiping && settings.animate()) {
+          setTranslationX(event.getX() + getTranslationX() - startX);
+        } else if (event.getActionMasked() == MotionEvent.ACTION_UP && swiping) {
+          float dx = event.getX() + getTranslationX() - startX;
+          int next = Math.abs(dx) > dp(32)
+              ? Math.max(0, Math.min(pageCount - 1, page + (dx < 0 ? 1 : -1))) : page;
+          if (next != page) {
+            page = next;
             render();
+            setTranslationX(settings.animate() ? (dx < 0 ? getWidth() : -getWidth()) : 0);
           }
+          animate().translationX(0).setDuration(settings.animate() ? 220 : 0)
+              .setInterpolator(new android.view.animation.DecelerateInterpolator(2));
           swiping = false;
         } else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+          setTranslationX(0);
           swiping = false;
         }
         return true;

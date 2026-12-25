@@ -225,4 +225,12 @@
     <string name="translate">"Traduzir"</string>
     <string name="undo">"Desfazer"</string>
     <string name="key_shadows">"Sombras das teclas"</string>
+    <string name="one_handed">"Modo com uma mão"</string>
+    <string name="left">"Esquerda"</string>
+    <string name="right">"Direita"</string>
+    <string name="animations">"Animações"</string>
+    <string name="auto_replace">"Substituição automática"</string>
+    <string name="replacements">"Substituições de texto"</string>
+    <string name="replacements_hint">"Uma por linha: atalho=texto"</string>
+    <string name="sound_volume">"Volume do som"</string>
 </resources>

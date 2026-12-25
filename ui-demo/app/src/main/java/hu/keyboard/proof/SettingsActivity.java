@@ -447,6 +447,9 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.double_space), "double_space", true);
     toggle(getString(R.string.swipe_typing), "swipe", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
+    toggle(getString(R.string.animations), "animations", true);
+    toggle(getString(R.string.auto_replace), "auto_replace", true);
+    row(getString(R.string.replacements), "", getString(R.string.replacements_hint), this::editReplacements, false);
     section(getString(R.string.keys));
     toggle(getString(R.string.key_preview), "key_preview", true);
     note(
@@ -527,6 +530,22 @@ public final class SettingsActivity extends Activity {
     note(getString(R.string.instant_keys));
   }
 
+  private void editReplacements() {
+    android.widget.EditText input = new android.widget.EditText(this);
+    input.setMinLines(5);
+    input.setGravity(Gravity.TOP);
+    input.setHint("omw=On my way!");
+    input.setText(settings.text("replacements", ""));
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.replacements)
+        .setMessage(R.string.replacements_hint)
+        .setView(input)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(android.R.string.ok, (d, w) ->
+            settings.prefs.edit().putString("replacements", input.getText().toString()).apply())
+        .show();
+  }
+
   private void appearance() {
     heading(getString(R.string.appearance), getString(R.string.appearance_intro));
     section(getString(R.string.keyboard));
@@ -536,11 +555,15 @@ public final class SettingsActivity extends Activity {
         "theme",
         new String[] {getString(R.string.light), getString(R.string.dark), getString(R.string.follow_system),
           getString(R.string.theme_oled), getString(R.string.theme_glass), getString(R.string.theme_material),
-          getString(R.string.theme_eink)},
+          getString(R.string.theme_eink), getString(R.string.theme_duskwolf)},
         KeyboardSettings.THEMES,
         "system",
         false);
+    choice(getString(R.string.one_handed), "one_handed",
+        new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
+        new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
+    timing(getString(R.string.sound_volume), "sound_volume", 30, 5, 100, "%", getString(R.string.key_sound));
     toggle(getString(R.string.vibration), "haptic", true);
     toggle(getString(R.string.key_sound), "sound", false);
     note(getString(R.string.feedback_note));

@@ -225,4 +225,12 @@
     <string name="translate">"Tłumacz"</string>
     <string name="undo">"Cofnij"</string>
     <string name="key_shadows">"Cienie klawiszy"</string>
+    <string name="one_handed">"Tryb jednej ręki"</string>
+    <string name="left">"Lewa"</string>
+    <string name="right">"Prawa"</string>
+    <string name="animations">"Animacje"</string>
+    <string name="auto_replace">"Autozamiana"</string>
+    <string name="replacements">"Zamienniki tekstu"</string>
+    <string name="replacements_hint">"Po jednym w wierszu: skrót=tekst"</string>
+    <string name="sound_volume">"Głośność dźwięku"</string>
 </resources>
