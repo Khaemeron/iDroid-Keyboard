@@ -257,4 +257,5 @@
     <string name="my_words">"Minhas palavras"</string>
     <string name="my_words_hint">"Uma palavra por linha; nunca corrigida"</string>
     <string name="key_hints">"Mostrar nas teclas os caracteres secundários"</string>
+    <string name="sound_squeak">"Guincho de brinquedo"</string>
 </resources>

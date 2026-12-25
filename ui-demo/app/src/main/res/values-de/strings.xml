@@ -257,4 +257,5 @@
     <string name="my_words">"Meine Wörter"</string>
     <string name="my_words_hint">"Ein Wort pro Zeile; wird nie korrigiert"</string>
     <string name="key_hints">"Haltezeichen auf den Tasten anzeigen"</string>
+    <string name="sound_squeak">"Quietschen"</string>
 </resources>

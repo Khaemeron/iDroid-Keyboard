@@ -257,4 +257,5 @@
     <string name="my_words">"Le mie parole"</string>
     <string name="my_words_hint">"Una parola per riga; mai corretta"</string>
     <string name="key_hints">"Mostra sui tasti i caratteri secondari"</string>
+    <string name="sound_squeak">"Squittio"</string>
 </resources>

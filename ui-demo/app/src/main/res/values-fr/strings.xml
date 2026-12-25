@@ -257,4 +257,5 @@
     <string name="my_words">"Mes mots"</string>
     <string name="my_words_hint">"Un mot par ligne, jamais corrigé"</string>
     <string name="key_hints">"Afficher les caractères secondaires sur les touches"</string>
+    <string name="sound_squeak">"Couinement"</string>
 </resources>

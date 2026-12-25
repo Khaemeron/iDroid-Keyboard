@@ -67,9 +67,6 @@ public final class KeyboardProofView extends View {
 
     default void undoDelete() {}
 
-    /** A button of the toolbar row, in the order it is drawn. */
-    default void tool(int index) {}
-
     /** A predicted next word, or another reading of the last swipe. */
     default void predict(String word) {}
 
@@ -207,94 +204,6 @@ public final class KeyboardProofView extends View {
     }
   }
 
-  private static final int TOOLS = 8;
-
-  /** The Obsidian theme fills an otherwise empty strip with editing tools. */
-  private boolean showingToolbar() {
-    return imeMode && !privateEditor && !emojiSearch && dictation == null
-        && suggestions.typed().isEmpty() && !undoable && clipPreview == null
-        && predictions.isEmpty() && settings.text("theme", "system").equals("obsidian");
-  }
-
-  private void drawToolbar(Canvas c, float top, float bottom) {
-    float slot = W / TOOLS, y = (top + bottom) / 2;
-    for (int i = 0; i < TOOLS; i++) {
-      float x = (i + .5f) * slot;
-      if (i == stripSlot) {
-        fill(Color.rgb(230, 230, 234));
-        c.drawRoundRect(x - slot / 2 + 8, top + 6, x + slot / 2 - 8, bottom - 6, 24, 24, paint);
-      }
-      c.save();
-      c.translate(x, y);
-      c.scale(glyphX, glyphY);
-      drawTool(c, i);
-      c.restore();
-    }
-  }
-
-  private void drawTool(Canvas c, int i) {
-    stroke(4);
-    Path p = new Path();
-    switch (i) {
-      case 0: // translate
-        c.drawRoundRect(-28, -28, 10, 10, 6, 6, paint);
-        c.drawRoundRect(-8, -8, 28, 28, 6, 6, paint);
-        fill(Color.BLACK);
-        paint.setTextSize(24);
-        paint.setTypeface(font);
-        c.drawText("Aa", -24, -2, paint);
-        break;
-      case 1: // clipboard
-        c.drawRoundRect(-20, -24, 20, 28, 6, 6, paint);
-        c.drawRect(-9, -30, 9, -20, paint);
-        c.drawLine(-9, -4, 9, -4, paint);
-        c.drawLine(-9, 10, 9, 10, paint);
-        break;
-      case 2: // select all
-        paint.setPathEffect(new DashPathEffect(new float[] {9, 7}, 0));
-        c.drawRect(-24, -24, 24, 24, paint);
-        paint.setPathEffect(null);
-        break;
-      case 3: // copy
-        c.drawRoundRect(-22, -14, 12, 28, 6, 6, paint);
-        c.drawRoundRect(-10, -28, 24, 14, 6, 6, paint);
-        break;
-      case 4: // cut
-        c.drawCircle(-18, -16, 9, paint);
-        c.drawCircle(-18, 16, 9, paint);
-        c.drawLine(-10, -11, 28, 14, paint);
-        c.drawLine(-10, 11, 28, -14, paint);
-        break;
-      case 5: // paste
-        c.drawRoundRect(-22, -22, 14, 28, 6, 6, paint);
-        fill(Color.BLACK);
-        c.drawRoundRect(-4, -28, 24, 14, 6, 6, paint);
-        break;
-      case 6: // undo
-        p.moveTo(-10, -22);
-        p.lineTo(-24, -8);
-        p.lineTo(-10, 6);
-        p.moveTo(-24, -8);
-        p.lineTo(8, -8);
-        p.cubicTo(32, -8, 32, 24, 8, 24);
-        p.lineTo(-6, 24);
-        c.drawPath(p, paint);
-        break;
-      default: // cursor and more
-        fill(Color.BLACK);
-        for (int turn = 0; turn < 4; turn++) {
-          Path arrow = new Path();
-          arrow.moveTo(-9, -16);
-          arrow.lineTo(0, -28);
-          arrow.lineTo(9, -16);
-          arrow.close();
-          c.drawPath(arrow, paint);
-          c.rotate(90);
-        }
-        break;
-    }
-  }
-
   private boolean showingPredictions() {
     return dictation == null && suggestions.typed().isEmpty() && !undoable && clipPreview == null
         && !predictions.isEmpty();
@@ -325,7 +234,7 @@ public final class KeyboardProofView extends View {
   /** Only reserve space when there is content to draw, or while the field has shown it. */
   public boolean stripVisible() {
     if (!imeMode || privateEditor) return false;
-    return showingToolbar() || dictation != null
+    return dictation != null
         || stripShown
             && (stripLatched || undoable || !suggestions.typed().isEmpty() || clipPreview != null
                 || !predictions.isEmpty());
@@ -1157,10 +1066,6 @@ public final class KeyboardProofView extends View {
   private void drawStrip(Canvas c, boolean dark) {
     // The strip also uses the gap above the first key row (keys start at 1728).
     float top = 1652 - topRoom() + 4, bottom = (arranged() ? 1676 : 1712) - numberRoom(), slot = W / 3;
-    if (showingToolbar()) {
-      drawToolbar(c, top, bottom);
-      return;
-    }
     String[] slots = stripSlots();
     boolean idleClip = (dictation != null || suggestions.typed().isEmpty()) && slots[1] != null && slots[0] == null;
     for (int i = 0; i < 3; i++) {
@@ -1209,7 +1114,6 @@ public final class KeyboardProofView extends View {
 
   private int stripSlotAt(float x, float y) {
     if (!stripVisible() || y < 1652 - topRoom() || y >= (arranged() ? 1672 : 1696) - numberRoom()) return -1;
-    if (showingToolbar()) return Math.max(0, Math.min(TOOLS - 1, (int) (x / (W / TOOLS))));
     String[] slots = stripSlots();
     if (dictation != null || (suggestions.typed().isEmpty() && slots[0] == null))
       return slots[1] == null ? -1 : 1;
@@ -1218,10 +1122,6 @@ public final class KeyboardProofView extends View {
   }
 
   private void selectStripSlot(int i) {
-    if (showingToolbar()) {
-      output.tool(i);
-      return;
-    }
     if (dictation != null) {
       output.dictate();
       return;

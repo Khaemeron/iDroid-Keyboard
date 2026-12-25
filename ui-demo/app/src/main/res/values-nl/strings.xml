@@ -257,4 +257,5 @@
     <string name="my_words">"Mijn woorden"</string>
     <string name="my_words_hint">"Eén woord per regel; nooit gecorrigeerd"</string>
     <string name="key_hints">"Vasthoudtekens op de toetsen tonen"</string>
+    <string name="sound_squeak">"Piepje"</string>
 </resources>

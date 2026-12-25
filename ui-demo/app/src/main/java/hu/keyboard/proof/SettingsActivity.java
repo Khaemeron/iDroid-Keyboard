@@ -593,8 +593,9 @@ public final class SettingsActivity extends Activity {
         new String[] {"system", "light", "medium", "strong"}, "system", false);
     choice(getString(R.string.sound_profile), "sound_profile",
         new String[] {getString(R.string.system_default), getString(R.string.sound_pop),
-            getString(R.string.sound_click), getString(R.string.sound_wood)},
-        new String[] {"system", "pop", "click", "wood"}, "system", false);
+            getString(R.string.sound_click), getString(R.string.sound_wood),
+            getString(R.string.sound_squeak)},
+        new String[] {"system", "pop", "click", "wood", "squeak"}, "system", false);
     toggle(getString(R.string.key_sound), "sound", false);
     note(getString(R.string.feedback_note));
   }

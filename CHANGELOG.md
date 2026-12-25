@@ -18,7 +18,8 @@
   high refresh rate request.
 - Hold characters are hidden on the keys unless switched on in Settings.
 - Illustrated themes: Duskwolf Signature, Femboy, Kawaii, Crimson Shadow Glass, Phosphor Terminal,
-  Neon Graffiti, Obsidian Slate (with a toolbar row) and Dead Signal.
+  Neon Graffiti, Obsidian Slate and Dead Signal.
+- A squeaky-toy key sound.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

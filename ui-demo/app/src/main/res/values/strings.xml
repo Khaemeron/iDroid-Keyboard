@@ -279,4 +279,5 @@
     <string name="theme_graffiti" translatable="false">Neon Graffiti</string>
     <string name="theme_obsidian" translatable="false">Obsidian Slate</string>
     <string name="theme_deadsignal" translatable="false">Dead Signal</string>
+    <string name="sound_squeak">"Squeak"</string>
 </resources>

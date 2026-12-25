@@ -47,13 +47,21 @@ final class KeySounds {
   }
 
   private static short[] samples(String profile) {
-    int length = RATE * (profile.equals("snap") ? 70 : profile.equals("pop") ? 40 : 18) / 1000;
+    int length = RATE * (profile.equals("squeak") ? 110 : profile.equals("snap") ? 70
+        : profile.equals("pop") ? 40 : 18) / 1000;
     short[] data = new short[length];
     java.util.Random noise = new java.util.Random(7);
     double phase = 0;
     for (int i = 0; i < length; i++) {
       double t = i / (double) length, value;
-      if (profile.equals("snap")) {
+      if (profile.equals("squeak")) {
+        // A squeezed toy: the pitch jumps up, wobbles and sags, with a reedy overtone and breath.
+        double hz = 900 + 1100 * Math.sin(Math.PI * Math.pow(t, .6))
+            + 90 * Math.sin(2 * Math.PI * 7 * t);
+        phase += 2 * Math.PI * hz / RATE;
+        value = (.62 * Math.sin(phase) + .25 * Math.sin(2 * phase) + .1 * Math.sin(3 * phase)
+            + .05 * (noise.nextDouble() * 2 - 1)) * Math.min(1, t * 12) * Math.min(1, (1 - t) * 4);
+      } else if (profile.equals("snap")) {
         phase += 2 * Math.PI * (210 - 90 * t) / RATE;
         value = .65 * Math.sin(phase) * Math.exp(-6 * t)
             + .6 * (noise.nextDouble() * 2 - 1) * Math.exp(-45 * t);
