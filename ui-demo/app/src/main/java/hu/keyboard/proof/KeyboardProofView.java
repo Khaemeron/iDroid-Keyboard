@@ -67,6 +67,9 @@ public final class KeyboardProofView extends View {
 
     default void undoDelete() {}
 
+    /** A button of the toolbar row, in the order it is drawn. */
+    default void tool(int index) {}
+
     /** A predicted next word, or another reading of the last swipe. */
     default void predict(String word) {}
 
@@ -204,6 +207,94 @@ public final class KeyboardProofView extends View {
     }
   }
 
+  private static final int TOOLS = 8;
+
+  /** The Obsidian theme fills an otherwise empty strip with editing tools. */
+  private boolean showingToolbar() {
+    return imeMode && !privateEditor && !emojiSearch && dictation == null
+        && suggestions.typed().isEmpty() && !undoable && clipPreview == null
+        && predictions.isEmpty() && settings.text("theme", "system").equals("obsidian");
+  }
+
+  private void drawToolbar(Canvas c, float top, float bottom) {
+    float slot = W / TOOLS, y = (top + bottom) / 2;
+    for (int i = 0; i < TOOLS; i++) {
+      float x = (i + .5f) * slot;
+      if (i == stripSlot) {
+        fill(Color.rgb(230, 230, 234));
+        c.drawRoundRect(x - slot / 2 + 8, top + 6, x + slot / 2 - 8, bottom - 6, 24, 24, paint);
+      }
+      c.save();
+      c.translate(x, y);
+      c.scale(glyphX, glyphY);
+      drawTool(c, i);
+      c.restore();
+    }
+  }
+
+  private void drawTool(Canvas c, int i) {
+    stroke(4);
+    Path p = new Path();
+    switch (i) {
+      case 0: // translate
+        c.drawRoundRect(-28, -28, 10, 10, 6, 6, paint);
+        c.drawRoundRect(-8, -8, 28, 28, 6, 6, paint);
+        fill(Color.BLACK);
+        paint.setTextSize(24);
+        paint.setTypeface(font);
+        c.drawText("Aa", -24, -2, paint);
+        break;
+      case 1: // clipboard
+        c.drawRoundRect(-20, -24, 20, 28, 6, 6, paint);
+        c.drawRect(-9, -30, 9, -20, paint);
+        c.drawLine(-9, -4, 9, -4, paint);
+        c.drawLine(-9, 10, 9, 10, paint);
+        break;
+      case 2: // select all
+        paint.setPathEffect(new DashPathEffect(new float[] {9, 7}, 0));
+        c.drawRect(-24, -24, 24, 24, paint);
+        paint.setPathEffect(null);
+        break;
+      case 3: // copy
+        c.drawRoundRect(-22, -14, 12, 28, 6, 6, paint);
+        c.drawRoundRect(-10, -28, 24, 14, 6, 6, paint);
+        break;
+      case 4: // cut
+        c.drawCircle(-18, -16, 9, paint);
+        c.drawCircle(-18, 16, 9, paint);
+        c.drawLine(-10, -11, 28, 14, paint);
+        c.drawLine(-10, 11, 28, -14, paint);
+        break;
+      case 5: // paste
+        c.drawRoundRect(-22, -22, 14, 28, 6, 6, paint);
+        fill(Color.BLACK);
+        c.drawRoundRect(-4, -28, 24, 14, 6, 6, paint);
+        break;
+      case 6: // undo
+        p.moveTo(-10, -22);
+        p.lineTo(-24, -8);
+        p.lineTo(-10, 6);
+        p.moveTo(-24, -8);
+        p.lineTo(8, -8);
+        p.cubicTo(32, -8, 32, 24, 8, 24);
+        p.lineTo(-6, 24);
+        c.drawPath(p, paint);
+        break;
+      default: // cursor and more
+        fill(Color.BLACK);
+        for (int turn = 0; turn < 4; turn++) {
+          Path arrow = new Path();
+          arrow.moveTo(-9, -16);
+          arrow.lineTo(0, -28);
+          arrow.lineTo(9, -16);
+          arrow.close();
+          c.drawPath(arrow, paint);
+          c.rotate(90);
+        }
+        break;
+    }
+  }
+
   private boolean showingPredictions() {
     return dictation == null && suggestions.typed().isEmpty() && !undoable && clipPreview == null
         && !predictions.isEmpty();
@@ -234,7 +325,7 @@ public final class KeyboardProofView extends View {
   /** Only reserve space when there is content to draw, or while the field has shown it. */
   public boolean stripVisible() {
     if (!imeMode || privateEditor) return false;
-    return dictation != null
+    return showingToolbar() || dictation != null
         || stripShown
             && (stripLatched || undoable || !suggestions.typed().isEmpty() || clipPreview != null
                 || !predictions.isEmpty());
@@ -645,7 +736,8 @@ public final class KeyboardProofView extends View {
     paint.reset();
     paint.setAntiAlias(true);
     paint.setSubpixelText(true);
-    if (drawingBoard && isDark()) {
+    if (drawingBoard && color == Color.BLACK && settings.skin() != null) color = settings.skin().ink;
+    else if (drawingBoard && isDark()) {
       if (color == Color.BLACK) color = Color.WHITE;
       else if (color == Color.WHITE) color = 0xe0444548;
       else if (color == BOARD) color = settings.boardColor(blurred);
@@ -778,7 +870,31 @@ public final class KeyboardProofView extends View {
     c.scale(glyphX, glyphY, x, y);
   }
 
+  private final Path sceneryClip = new Path();
+  private Skin sceneryOwner;
+
+  private void drawScenery(Canvas c, float top) {
+    Skin skin = settings.skin();
+    if (skin == null) return;
+    int width = Math.round(W * scale), height = Math.round((H - top) * boardHeight * scale);
+    if (width <= 0 || height <= 0) return;
+    float upper = arranged() ? (split() ? 64 : 10) : 96;
+    float lower = arranged() ? 0 : 130;
+    sceneryClip.rewind();
+    sceneryClip.addRoundRect(new RectF(0, top, W, H),
+        new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
+    c.save();
+    c.clipPath(sceneryClip);
+    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, H), null);
+    c.restore();
+  }
+
   private void drawBackdrop(Canvas c) {
+    drawSheet(c);
+    drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
+  }
+
+  private void drawSheet(Canvas c) {
     float top = emojiSearch ? PANEL_TOP : 1652 - topRoom();
     fill(BOARD);
     if (arranged()) {
@@ -827,22 +943,28 @@ public final class KeyboardProofView extends View {
       String theme = settings.text("theme", "system");
       boolean eink = theme.equals("eink");
       boolean shadows = !eink && settings.enabled("shadows", true);
-      boolean blue = !eink && blueEnter(k);
-      if (arranged && !split() && !eink && FUNCTION_KEYS.contains(k.label))
+      Skin skin = settings.skin();
+      boolean functionKey = FUNCTION_KEYS.contains(k.label);
+      boolean blue = !eink && skin == null && blueEnter(k);
+      if (skin != null && functionKey && !down) keyColor = skin.function;
+      if (arranged && !split() && !eink && skin == null && functionKey)
         keyColor = functionColor(down, dark);
       if (shadows) drawKeyShadow(c, k.rect);
       if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
-      if (blue && theme.equals("duskwolf")) keyColor = down ? 0xff14844a : 0xff17a35a;
       fill(keyColor);
       paint.setColor(keyColor);
       c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       if (settings.rimColor() != 0) {
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(eink ? 3 : 1.5f);
-        paint.setColor(settings.rimColor());
+        if (skin != null && skin.glow != 0) {
+          paint.setStrokeWidth(11);
+          paint.setColor(skin.glow);
+          c.drawRoundRect(k.rect, radiusX, radiusY, paint);
+        }
+        paint.setStrokeWidth(eink || skin != null ? 3 : 1.5f);
+        paint.setColor(skin != null ? skin.rim(functionKey) : settings.rimColor());
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       }
-      if (shadows) paint.setShadowLayer(1.5f, 0, 2.5f, dark ? 0x80000000 : 0x2e000000);
       if (down && !blue) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(0.7f);
@@ -863,7 +985,16 @@ public final class KeyboardProofView extends View {
         c.restore();
       }
       if (ICON_KEYS.contains(k.label)) {
-        if (k.label.equals("space")) drawSpaceLabel(c, k, dark);
+        if (k.label.equals("space")) {
+          if (spaceLabel == null && skin != null) {
+            c.save();
+            c.translate(k.rect.centerX(), k.rect.centerY());
+            c.scale(glyphX, glyphY);
+            skin.space(c, paint, k.rect.width() / glyphX, k.rect.height() / glyphY);
+            c.restore();
+          }
+          drawSpaceLabel(c, k, dark);
+        }
         else drawKeyIcon(c, k);
       } else drawKeyLabel(c, k);
       paint.clearShadowLayer();
@@ -881,7 +1012,8 @@ public final class KeyboardProofView extends View {
         c.translate(slideOffset(cap, slide), 0);
         boolean eink = settings.text("theme", "system").equals("eink");
         if (!eink && settings.enabled("shadows", true)) drawKeyShadow(c, cap);
-        int color = !split() && !eink ? functionColor(false, dark)
+        int color = settings.skin() != null ? settings.skin().function
+            : !split() && !eink ? functionColor(false, dark)
             : settings.keyColor(false) != 0 ? settings.keyColor(false)
             : dark ? 0x2affffff : 0xf0ffffff;
         fill(color);
@@ -1025,6 +1157,10 @@ public final class KeyboardProofView extends View {
   private void drawStrip(Canvas c, boolean dark) {
     // The strip also uses the gap above the first key row (keys start at 1728).
     float top = 1652 - topRoom() + 4, bottom = (arranged() ? 1676 : 1712) - numberRoom(), slot = W / 3;
+    if (showingToolbar()) {
+      drawToolbar(c, top, bottom);
+      return;
+    }
     String[] slots = stripSlots();
     boolean idleClip = (dictation != null || suggestions.typed().isEmpty()) && slots[1] != null && slots[0] == null;
     for (int i = 0; i < 3; i++) {
@@ -1073,6 +1209,7 @@ public final class KeyboardProofView extends View {
 
   private int stripSlotAt(float x, float y) {
     if (!stripVisible() || y < 1652 - topRoom() || y >= (arranged() ? 1672 : 1696) - numberRoom()) return -1;
+    if (showingToolbar()) return Math.max(0, Math.min(TOOLS - 1, (int) (x / (W / TOOLS))));
     String[] slots = stripSlots();
     if (dictation != null || (suggestions.typed().isEmpty() && slots[0] == null))
       return slots[1] == null ? -1 : 1;
@@ -1081,6 +1218,10 @@ public final class KeyboardProofView extends View {
   }
 
   private void selectStripSlot(int i) {
+    if (showingToolbar()) {
+      output.tool(i);
+      return;
+    }
     if (dictation != null) {
       output.dictate();
       return;
@@ -1132,6 +1273,7 @@ public final class KeyboardProofView extends View {
     neck.close();
     p.op(neck, Path.Op.UNION);
     fill(dark ? 0xff6c6d70 : Color.WHITE);
+    if (settings.skin() != null) paint.setColor(settings.skin().popup);
     paint.setShadowLayer(16, 0, 4, dark ? 0x66000000 : 0x33000000);
     c.drawPath(p, paint);
     paint.clearShadowLayer();
@@ -1156,6 +1298,10 @@ public final class KeyboardProofView extends View {
     if (page.equals("letters") && label.length() == 1 && !upper)
       label = label.toLowerCase(locale());
     fill(Color.BLACK);
+    Skin skin = settings.skin();
+    if (skin != null && skin.textGlow != 0) paint.setShadowLayer(9, 0, 1, skin.textGlow);
+    else if (settings.enabled("shadows", true) && !settings.text("theme", "system").equals("eink"))
+      paint.setShadowLayer(1.5f, 0, 2.5f, isDark() ? 0x80000000 : 0x2e000000);
     paint.setTypeface(font);
     paint.setTextSize(label.length() > 2 ? 42 : 64);
     paint.setTextAlign(Paint.Align.CENTER);
@@ -1324,6 +1470,7 @@ public final class KeyboardProofView extends View {
     Popup popup = open;
     if (popup == null) return;
     fill(isDark() ? 0xff454545 : Color.WHITE);
+    if (settings.skin() != null) paint.setColor(settings.skin().popup);
     paint.setShadowLayer(14, 0, 3, 0x40000000);
     c.drawRoundRect(popup.rect, 52, 52, paint);
     paint.clearShadowLayer();

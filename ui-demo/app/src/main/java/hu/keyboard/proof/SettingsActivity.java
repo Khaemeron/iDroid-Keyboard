@@ -573,7 +573,11 @@ public final class SettingsActivity extends Activity {
         "theme",
         new String[] {getString(R.string.light), getString(R.string.dark), getString(R.string.follow_system),
           getString(R.string.theme_oled), getString(R.string.theme_glass), getString(R.string.theme_material),
-          getString(R.string.theme_eink), getString(R.string.theme_duskwolf)},
+          getString(R.string.theme_eink), getString(R.string.theme_duskwolf),
+          getString(R.string.theme_femboy), getString(R.string.theme_kawaii),
+          getString(R.string.theme_crimson), getString(R.string.theme_phosphor),
+          getString(R.string.theme_graffiti), getString(R.string.theme_obsidian),
+          getString(R.string.theme_deadsignal)},
         KeyboardSettings.THEMES,
         "system",
         false);

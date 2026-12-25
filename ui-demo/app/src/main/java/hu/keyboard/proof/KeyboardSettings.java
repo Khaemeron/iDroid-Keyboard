@@ -28,13 +28,19 @@ public final class KeyboardSettings {
     return prefs.getString(key, fallback);
   }
 
-  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material", "eink", "duskwolf"};
+  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material", "eink", "duskwolf",
+      "femboy", "kawaii", "crimson", "phosphor", "graffiti", "obsidian", "deadsignal"};
+
+  /** The illustrated theme in use, or null for the plain ones. */
+  Skin skin() {
+    return Skin.of(text("theme", "system"));
+  }
 
   /** Whether the chosen theme draws light ink on a dark board. */
   boolean dark() {
+    if (skin() != null) return skin().dark;
     String theme = text("theme", "system");
-    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")
-        || theme.equals("duskwolf")) return true;
+    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")) return true;
     if (theme.equals("light") || theme.equals("eink")) return false;
     return (context.getResources().getConfiguration().uiMode
             & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -43,6 +49,7 @@ public final class KeyboardSettings {
 
   /** The board behind the keys; more transparent while the system blurs what is behind it. */
   int boardColor(boolean blurred) {
+    if (skin() != null) return skin().board;
     switch (text("theme", "system")) {
       case "oled":
         return 0xff000000;
@@ -50,8 +57,6 @@ public final class KeyboardSettings {
         return blurred ? 0x4d1c1c22 : 0xe6202024;
       case "eink":
         return 0xffffffff;
-      case "duskwolf":
-        return 0xff0e0f11;
       case "material":
         return context.getColor(
             dark() ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_100);
@@ -63,11 +68,10 @@ public final class KeyboardSettings {
 
   /** A theme's own key cap colour, or 0 to keep the standard light and dark caps. */
   int keyColor(boolean down) {
+    if (skin() != null) return down ? skin().pressed : skin().key;
     switch (text("theme", "system")) {
       case "oled":
         return down ? 0xff2c2c30 : 0xff0b0b0c;
-      case "duskwolf":
-        return down ? 0xff1f4a33 : 0xff1b1d21;
       case "glass":
         return down ? 0x66ffffff : 0x26ffffff;
       case "eink":
@@ -95,13 +99,12 @@ public final class KeyboardSettings {
 
   /** Fine rim around each key for the themes that use one, or 0. */
   int rimColor() {
+    if (skin() != null) return skin().rim;
     switch (text("theme", "system")) {
       case "oled":
         return 0xff3a3a3c;
       case "glass":
         return 0x55ffffff;
-      case "duskwolf":
-        return 0x5539ff88;
       case "eink":
         return 0xff000000;
       default:

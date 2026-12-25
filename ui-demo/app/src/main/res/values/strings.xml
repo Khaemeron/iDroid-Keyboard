@@ -247,7 +247,7 @@
     <string name="replacements">"Text replacements"</string>
     <string name="replacements_hint">"One per line: shortcut=text"</string>
     <string name="sound_volume">"Sound volume"</string>
-    <string name="theme_duskwolf" translatable="false">Duskwolf</string>
+    <string name="theme_duskwolf" translatable="false">Duskwolf Signature</string>
     <string name="number_row">"Number row"</string>
     <string name="number_row_app">"Number row in this app"</string>
     <string name="auto_caps_app">"Auto-caps in this app"</string>
@@ -272,4 +272,11 @@
     <string name="my_words">"My words"</string>
     <string name="my_words_hint">"One word per line; these are never corrected"</string>
     <string name="key_hints">"Show hold characters on keys"</string>
+    <string name="theme_femboy" translatable="false">Femboy</string>
+    <string name="theme_kawaii" translatable="false">Kawaii</string>
+    <string name="theme_crimson" translatable="false">Crimson Shadow Glass</string>
+    <string name="theme_phosphor" translatable="false">Phosphor Terminal</string>
+    <string name="theme_graffiti" translatable="false">Neon Graffiti</string>
+    <string name="theme_obsidian" translatable="false">Obsidian Slate</string>
+    <string name="theme_deadsignal" translatable="false">Dead Signal</string>
 </resources>

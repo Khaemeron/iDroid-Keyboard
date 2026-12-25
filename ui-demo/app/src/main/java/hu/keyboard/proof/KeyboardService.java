@@ -925,6 +925,31 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   }
 
   @Override
+  public void tool(int index) {
+    endDictation();
+    if (root == null || searching || sensitive) return;
+    switch (index) {
+      case 0 -> translate();
+      case 1 -> {
+        composition.finish();
+        showClipboard(pinned());
+      }
+      case 2 -> edit(android.R.id.selectAll);
+      case 3 -> edit(android.R.id.copy);
+      case 4 -> edit(android.R.id.cut);
+      case 5 -> edit(android.R.id.paste);
+      case 6 -> {
+        if (wiped.isEmpty()) edit(android.R.id.undo);
+        else undoDelete();
+      }
+      default -> {
+        composition.finish();
+        showPanel(true);
+      }
+    }
+  }
+
+  @Override
   public void undoDelete() {
     InputConnection ic = getCurrentInputConnection();
     if (ic == null || wiped.isEmpty()) return;

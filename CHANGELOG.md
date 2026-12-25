@@ -17,6 +17,8 @@
   drag-back restore for Backspace swipes, push-to-join for split, a continuous emoji pager and a
   high refresh rate request.
 - Hold characters are hidden on the keys unless switched on in Settings.
+- Illustrated themes: Duskwolf Signature, Femboy, Kawaii, Crimson Shadow Glass, Phosphor Terminal,
+  Neon Graffiti, Obsidian Slate (with a toolbar row) and Dead Signal.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16
