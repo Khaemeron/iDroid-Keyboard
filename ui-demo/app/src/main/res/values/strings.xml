@@ -233,4 +233,10 @@
     <string name="theme_oled" translatable="false">OLED black</string>
     <string name="theme_glass" translatable="false">Glass</string>
     <string name="theme_material" translatable="false">Material You</string>
+    <string name="switch_input">"Switch input"</string>
+    <string name="tools">"Tools"</string>
+    <string name="translate">"Translate"</string>
+    <string name="undo">"Undo"</string>
+    <string name="key_shadows">"Key shadows"</string>
+    <string name="theme_eink" translatable="false">E-ink</string>
 </resources>

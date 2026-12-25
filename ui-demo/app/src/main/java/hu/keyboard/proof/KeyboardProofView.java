@@ -64,6 +64,10 @@ public final class KeyboardProofView extends View {
 
     /** Holding the emoji key lists the other keyboards, like holding the iOS globe key. */
     default void keyboardPicker() {}
+
+    default void holdMenu() {
+      keyboardPicker();
+    }
   }
 
   private Output output;
@@ -232,19 +236,57 @@ public final class KeyboardProofView extends View {
     final List<Key> cells = new ArrayList<>();
     final int initial;
 
-    /** Accent choices are laid out from the active key and its language definition. */
+    /**
+     * The language's own choices sit in the row next to the key; every other variant of the letter
+     * is stacked above it, so the familiar positions do not move.
+     */
     Popup(Key key, List<String> labels) {
-      float cellWidth = Math.min(110, (W - 96) / labels.size());
-      float width = 56 + labels.size() * cellWidth;
+      this(key, labels, List.of());
+    }
+
+    Popup(Key key, List<String> labels, List<String> more) {
+      int perRow = 11;
+      int rows = 1 + (more.size() + perRow - 1) / perRow;
+      int widest = Math.max(labels.size(), Math.min(perRow, more.size()));
+      float cellWidth = Math.min(110, (W - 96) / widest);
+      float width = 56 + widest * cellWidth;
       initial = labels.indexOf(key.label);
       float left = key.rect.centerX() - 28 - (initial + 0.5f) * cellWidth;
       left = Math.max(20, Math.min(W - 20 - width, left));
       float top = key.rect.top - 214;
-      rect = new RectF(left, top, left + width, top + 206);
+      rect = new RectF(left, top - (rows - 1) * ROW, left + width, top + 206);
       for (int i = 0; i < labels.size(); i++)
         cells.add(new Key(labels.get(i), new RectF(left + 28 + i * cellWidth, top + 30,
             left + 28 + (i + 1) * cellWidth, top + 176)));
+      for (int i = 0; i < more.size(); i++) {
+        float x = left + 28 + (i % perRow) * cellWidth, y = top + 30 - (1 + i / perRow) * ROW;
+        cells.add(new Key(more.get(i), new RectF(x, y, x + cellWidth, y + 146)));
+      }
     }
+  }
+
+  private static final float ROW = 150;
+
+  private static final Map<String, String> ALL_VARIANTS =
+      Map.ofEntries(
+          Map.entry("A", "àáâäãåāăąǎæª@"), Map.entry("C", "çćĉċč©¢"), Map.entry("D", "ďđð"),
+          Map.entry("E", "èéêëēĕėęěə€£"), Map.entry("G", "ĝğġģ"), Map.entry("H", "ĥħ"),
+          Map.entry("I", "ìíîïĩīĭįǐı∞"), Map.entry("J", "ĵ"), Map.entry("K", "ķ"),
+          Map.entry("L", "ĺļľŀł"), Map.entry("N", "ñńņňŋ≠≈"), Map.entry("O", "òóôõöøōŏőǒœº°"),
+          Map.entry("R", "ŕŗř"), Map.entry("S", "śŝşšșß§$∑"), Map.entry("T", "ţťŧțþ"),
+          Map.entry("U", "ùúûüũūŭůűųǔμ"), Map.entry("W", "ŵ"), Map.entry("Y", "ýÿŷ"),
+          Map.entry("Z", "źżž"));
+
+  private static List<String> moreVariants(String key, List<String> shown) {
+    Set<String> seen = new HashSet<>();
+    for (String label : shown) seen.add(label.toLowerCase(Locale.ROOT));
+    List<String> more = new ArrayList<>();
+    ALL_VARIANTS.getOrDefault(key, "").codePoints().forEach(cp -> {
+      int upper = cp == 'ß' || cp == 'ı' || cp == 'μ' ? cp : Character.toUpperCase(cp);
+      String label = new String(Character.toChars(upper));
+      if (seen.add(label.toLowerCase(Locale.ROOT))) more.add(label);
+    });
+    return more;
   }
 
   private static RectF rect(JSONArray a) throws JSONException {
@@ -391,7 +433,11 @@ public final class KeyboardProofView extends View {
     Map<String, String> accents = language.accentMap();
     for (Key k : letters) {
       String variants = accents.get(k.label);
-      if (variants != null) languagePopups.put(k.label, new Popup(k, language.popupLabels(k.label, k.rect.centerX() < W / 2)));
+      List<String> own = variants != null
+          ? language.popupLabels(k.label, k.rect.centerX() < W / 2) : List.of(k.label);
+      List<String> more = k.label.length() == 1 ? moreVariants(k.label, own) : List.of();
+      if (!more.isEmpty()) languagePopups.put(k.label, new Popup(k, own, more));
+      else if (variants != null) languagePopups.put(k.label, new Popup(k, language.popupLabels(k.label, k.rect.centerX() < W / 2)));
     }
     for (String state : List.of("numbers", "symbols"))
       for (Key k : states.get(state)) {
@@ -551,11 +597,23 @@ public final class KeyboardProofView extends View {
               ? (down ? 0x55ffffff : 0x2affffff)
               : (down ? 0xe6d9d9dc : blurred ? 0xc8ffffff : 0xf0ffffff);
       if (settings.keyColor(down) != 0) keyColor = settings.keyColor(down);
-      boolean blue = blueEnter(k);
+      String theme = settings.text("theme", "system");
+      boolean eink = theme.equals("eink");
+      boolean shadows = !eink && settings.enabled("shadows", true);
+      boolean blue = !eink && blueEnter(k);
+      if (shadows) drawKeyShadow(c, k.rect);
       if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
       fill(keyColor);
       paint.setColor(keyColor);
       c.drawRoundRect(k.rect, 26, 26, paint);
+      if (eink || theme.equals("glass")) {
+        // E-ink needs firm outlines; glass gets a fine bright rim.
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(eink ? 3 : 1.5f);
+        paint.setColor(eink ? 0xff000000 : 0x55ffffff);
+        c.drawRoundRect(k.rect, 26, 26, paint);
+      }
+      if (shadows) paint.setShadowLayer(1.5f, 0, 2.5f, dark ? 0x80000000 : 0x2e000000);
       if (down && !blue) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(0.7f);
@@ -566,6 +624,7 @@ public final class KeyboardProofView extends View {
         if (k.label.equals("space")) drawSpaceLabel(c, k, dark);
         else drawKeyIcon(c, k);
       } else drawKeyLabel(c, k);
+      paint.clearShadowLayer();
     }
     if (imeMode && privateEditor) {
       c.save();
@@ -580,6 +639,20 @@ public final class KeyboardProofView extends View {
     if (!privateEditor && !emojiSearch) drawMicrophone(c);
     drawTrace(c);
     if (pressed != null && popupKey == null) drawKeyPreview(c, pressed, dark);
+  }
+
+  private final Path capPath = new Path();
+
+  /** A soft lip under a key, clipped so it never darkens a translucent cap. */
+  private void drawKeyShadow(Canvas c, RectF cap) {
+    capPath.rewind();
+    capPath.addRoundRect(cap, 26, 26, Path.Direction.CW);
+    c.save();
+    c.clipOutPath(capPath);
+    paint.setStyle(Paint.Style.FILL);
+    paint.setColor(0x52000000);
+    c.drawRoundRect(cap.left, cap.top + 5, cap.right, cap.bottom + 5, 26, 26, paint);
+    c.restore();
   }
 
   private boolean blueEnter(Key k) {
@@ -1102,14 +1175,48 @@ public final class KeyboardProofView extends View {
     output.swipe(word);
   }
 
+  private final Path ribbon = new Path();
+
   private void drawTrace(Canvas c) {
     if (!swiping || trace.size() < 2) return;
-    Path path = new Path();
-    path.moveTo(trace.get(0)[0], trace.get(0)[1]);
-    for (float[] point : trace) path.lineTo(point[0], point[1]);
-    stroke(14);
-    paint.setColor(0xb30a84ff);
-    c.drawPath(path, paint);
+    // Only the newest stretch of the path is shown, so the tail follows the finger.
+    int first = trace.size() - 1;
+    float length = 0;
+    while (first > 0 && length < 720) {
+      length += (float) Math.hypot(trace.get(first)[0] - trace.get(first - 1)[0],
+          trace.get(first)[1] - trace.get(first - 1)[1]);
+      first--;
+    }
+    boolean light = !settings.dark();
+    drawRibbon(c, first, 38, light ? 0x22000000 : 0x30ffffff);
+    drawRibbon(c, first, 20, light ? 0xd91c1c1e : 0xf2ffffff);
+  }
+
+  private void drawRibbon(Canvas c, int first, float width, int color) {
+    int n = trace.size() - first;
+    float[] left = new float[n * 2], right = new float[n * 2];
+    for (int i = 0; i < n; i++) {
+      float[] before = trace.get(first + Math.max(0, i - 1)),
+          after = trace.get(first + Math.min(n - 1, i + 1)), at = trace.get(first + i);
+      float dx = after[0] - before[0], dy = after[1] - before[1];
+      float d = (float) Math.max(0.001, Math.hypot(dx, dy));
+      float half = width / 2 * (i + 1f) / n;
+      left[i * 2] = at[0] - dy / d * half;
+      left[i * 2 + 1] = at[1] + dx / d * half;
+      right[i * 2] = at[0] + dy / d * half;
+      right[i * 2 + 1] = at[1] - dx / d * half;
+    }
+    ribbon.rewind();
+    ribbon.setFillType(Path.FillType.WINDING);
+    ribbon.moveTo(left[0], left[1]);
+    for (int i = 1; i < n; i++) ribbon.lineTo(left[i * 2], left[i * 2 + 1]);
+    for (int i = n - 1; i >= 0; i--) ribbon.lineTo(right[i * 2], right[i * 2 + 1]);
+    ribbon.close();
+    paint.setStyle(Paint.Style.FILL);
+    paint.setColor(color);
+    c.drawPath(ribbon, paint);
+    float[] tip = trace.get(trace.size() - 1);
+    c.drawCircle(tip[0], tip[1], width / 2, paint);
   }
 
   @Override
@@ -1161,7 +1268,7 @@ public final class KeyboardProofView extends View {
       }
 
       if (popupKey != null) {
-        updatePopupSelection(x);
+        updatePopupSelection(x, y);
         invalidate();
         return true;
       }
@@ -1285,7 +1392,7 @@ public final class KeyboardProofView extends View {
         }
       }
       if (popupKey != null) {
-        updatePopupSelection(x);
+        updatePopupSelection(x, y);
         invalidate();
       } else if (imeMode
           && pressed != null
@@ -1327,7 +1434,7 @@ public final class KeyboardProofView extends View {
       if (emojiDown) {
         emojiDown = false;
         activePointer = -1;
-        if (e.getEventTime() - e.getDownTime() >= emojiHoldMs()) output.keyboardPicker();
+        if (e.getEventTime() - e.getDownTime() >= emojiHoldMs()) output.holdMenu();
         else output.emoji();
         return true;
       }
@@ -1378,10 +1485,23 @@ public final class KeyboardProofView extends View {
     return true;
   }
 
-  private void updatePopupSelection(float x) {
+  private void updatePopupSelection(float x, float y) {
     Popup popup = popups().get(popupKey);
+    // The finger rests below the popup, so the nearest row is chosen first, then the nearest cell.
+    float lowest = popup.cells.get(0).rect.top, row = 0;
+    if (y < lowest) {
+      float best = Float.MAX_VALUE;
+      for (Key cell : popup.cells) {
+        float distance = Math.abs(cell.rect.centerY() - y);
+        if (distance < best) {
+          best = distance;
+          row = cell.rect.top;
+        }
+      }
+    } else row = lowest;
     float best = Float.MAX_VALUE;
     for (int i = 0; i < popup.cells.size(); i++) {
+      if (popup.cells.get(i).rect.top != row) continue;
       float distance = Math.abs(popup.cells.get(i).rect.centerX() - x);
       if (distance < best) {
         best = distance;

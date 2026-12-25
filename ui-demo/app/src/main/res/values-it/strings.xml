@@ -220,4 +220,9 @@
     <string name="emoji_panel">Pannello</string>
     <string name="recognizer_setup">"Scegli un servizio di riconoscimento vocale predefinito nelle impostazioni di input vocale Android, poi tocca di nuovo il microfono."</string>
     <string name="swipe_typing">"Digitazione a scorrimento"</string>
+    <string name="switch_input">"Cambia tastiera"</string>
+    <string name="tools">"Strumenti"</string>
+    <string name="translate">"Traduci"</string>
+    <string name="undo">"Annulla"</string>
+    <string name="key_shadows">"Ombre dei tasti"</string>
 </resources>

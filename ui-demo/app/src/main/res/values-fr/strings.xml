@@ -220,4 +220,9 @@
     <string name="emoji_panel">Panneau</string>
     <string name="recognizer_setup">"Choisissez un service de reconnaissance vocale par défaut dans les paramètres de saisie vocale Android, puis touchez à nouveau le micro."</string>
     <string name="swipe_typing">"Saisie par glissement"</string>
+    <string name="switch_input">"Changer de clavier"</string>
+    <string name="tools">"Outils"</string>
+    <string name="translate">"Traduire"</string>
+    <string name="undo">"Annuler"</string>
+    <string name="key_shadows">"Ombres des touches"</string>
 </resources>

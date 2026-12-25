@@ -220,4 +220,9 @@
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Wähle in den Android-Spracheingabeeinstellungen eine Standard-Spracherkennung und tippe erneut auf das Mikrofon."</string>
     <string name="swipe_typing">"Wischeingabe"</string>
+    <string name="switch_input">"Eingabe wechseln"</string>
+    <string name="tools">"Werkzeuge"</string>
+    <string name="translate">"Übersetzen"</string>
+    <string name="undo">"Rückgängig"</string>
+    <string name="key_shadows">"Tastenschatten"</string>
 </resources>

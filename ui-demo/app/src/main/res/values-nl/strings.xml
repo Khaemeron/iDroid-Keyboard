@@ -220,4 +220,9 @@
     <string name="emoji_panel">Paneel</string>
     <string name="recognizer_setup">"Kies een standaard spraakherkenner in de Android-instellingen voor spraakinvoer en tik opnieuw op de microfoon."</string>
     <string name="swipe_typing">"Typen met vegen"</string>
+    <string name="switch_input">"Toetsenbord wisselen"</string>
+    <string name="tools">"Hulpmiddelen"</string>
+    <string name="translate">"Vertalen"</string>
+    <string name="undo">"Ongedaan maken"</string>
+    <string name="key_shadows">"Toetsschaduwen"</string>
 </resources>

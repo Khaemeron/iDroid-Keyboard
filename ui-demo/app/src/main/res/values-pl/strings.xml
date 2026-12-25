@@ -220,4 +220,9 @@
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Wybierz domyślną usługę rozpoznawania mowy w ustawieniach wprowadzania głosowego Androida i ponownie dotknij mikrofonu."</string>
     <string name="swipe_typing">"Pisanie gestami"</string>
+    <string name="switch_input">"Zmień klawiaturę"</string>
+    <string name="tools">"Narzędzia"</string>
+    <string name="translate">"Tłumacz"</string>
+    <string name="undo">"Cofnij"</string>
+    <string name="key_shadows">"Cienie klawiszy"</string>
 </resources>

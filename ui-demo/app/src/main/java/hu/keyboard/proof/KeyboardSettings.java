@@ -28,13 +28,13 @@ public final class KeyboardSettings {
     return prefs.getString(key, fallback);
   }
 
-  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material"};
+  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material", "eink"};
 
   /** Whether the chosen theme draws light ink on a dark board. */
   boolean dark() {
     String theme = text("theme", "system");
     if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")) return true;
-    if (theme.equals("light")) return false;
+    if (theme.equals("light") || theme.equals("eink")) return false;
     return (context.getResources().getConfiguration().uiMode
             & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
         == android.content.res.Configuration.UI_MODE_NIGHT_YES;
@@ -46,7 +46,9 @@ public final class KeyboardSettings {
       case "oled":
         return 0xff000000;
       case "glass":
-        return blurred ? 0x73141418 : 0xe6202024;
+        return blurred ? 0x4d1c1c22 : 0xe6202024;
+      case "eink":
+        return 0xffffffff;
       case "material":
         return context.getColor(
             dark() ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_100);
@@ -62,7 +64,9 @@ public final class KeyboardSettings {
       case "oled":
         return down ? 0xff3a3a3e : 0xff18181a;
       case "glass":
-        return down ? 0x66ffffff : 0x30ffffff;
+        return down ? 0x66ffffff : 0x26ffffff;
+      case "eink":
+        return down ? 0xffbbbbbb : 0xffffffff;
       case "material":
         if (dark())
           return context.getColor(

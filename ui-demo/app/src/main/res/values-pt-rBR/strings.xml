@@ -220,4 +220,9 @@
     <string name="emoji_panel">Painel</string>
     <string name="recognizer_setup">"Selecione um reconhecedor de fala padrão nas configurações de entrada de voz do Android e toque novamente no microfone."</string>
     <string name="swipe_typing">"Digitação por deslize"</string>
+    <string name="switch_input">"Trocar teclado"</string>
+    <string name="tools">"Ferramentas"</string>
+    <string name="translate">"Traduzir"</string>
+    <string name="undo">"Desfazer"</string>
+    <string name="key_shadows">"Sombras das teclas"</string>
 </resources>

@@ -245,6 +245,63 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (manager != null) manager.showInputMethodPicker();
   }
 
+  @Override
+  public void holdMenu() {
+    endDictation();
+    if (root == null || searching || sensitive) {
+      keyboardPicker();
+      return;
+    }
+    composition.finish();
+    showPanel(false);
+  }
+
+  /** The hold menu (two choices) or the tools grid, in place of the keys. */
+  private void showPanel(boolean tools) {
+    ToolsPanel panel = new ToolsPanel(this, settings, tools ? 3 : 2);
+    if (!tools) {
+      panel.add(getString(R.string.switch_input), this::keyboardPicker);
+      panel.add(getString(R.string.tools), () -> showPanel(true));
+    } else {
+      panel.add(getString(R.string.translate), this::translate);
+      panel.add(getString(android.R.string.selectAll), () -> edit(android.R.id.selectAll));
+      panel.add(getString(android.R.string.copy), () -> edit(android.R.id.copy));
+      panel.add(getString(android.R.string.cut), () -> edit(android.R.id.cut));
+      panel.add(getString(android.R.string.paste), () -> edit(android.R.id.paste));
+      panel.add(getString(R.string.undo), () -> edit(android.R.id.undo));
+      panel.add("\u25c0", () -> cursor(-1));
+      panel.add("\u25b6", () -> cursor(1));
+      panel.add(getString(R.string.settings), () -> startActivity(
+          new Intent(this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+    }
+    panel.add("ABC", () -> showLetters(true));
+    root.removeAllViews();
+    root.addView(panel, new LinearLayout.LayoutParams(-1, boardHeight()));
+  }
+
+  private void edit(int action) {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic != null) ic.performContextMenuAction(action);
+  }
+
+  /** Hands the text to a translator app on request; the keyboard itself stays offline. */
+  private void translate() {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null || privateEditor(getCurrentInputEditorInfo())) return;
+    CharSequence text = ic.getSelectedText(0);
+    if (text == null || text.length() == 0) text = ic.getTextBeforeCursor(2000, 0);
+    if (text == null || text.length() == 0) {
+      Toast.makeText(this, R.string.type_here, Toast.LENGTH_SHORT).show();
+      return;
+    }
+    Intent send = new Intent(Intent.ACTION_PROCESS_TEXT)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
+        .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true);
+    startActivity(Intent.createChooser(send, getString(R.string.translate))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  }
+
   private boolean stripEnabled() {
     return settings.enabled("suggestions", true);
   }
@@ -497,7 +554,9 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     shape.setCornerRadius(width() * 96f / 1179f);
     window.setBackgroundDrawable(shape);
     float density = getResources().getDisplayMetrics().density;
-    window.setBackgroundBlurRadius(blur ? Math.round(36 * density) : 0);
+    boolean glass = settings.text("theme", "system").equals("glass");
+    blur = blur && !settings.text("theme", "system").equals("eink");
+    window.setBackgroundBlurRadius(blur ? Math.round((glass ? 72 : 36) * density) : 0);
     if (keyboard != null) keyboard.setBlurred(blur);
   }
 
@@ -616,7 +675,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   /** Strip height, plus what an open accent popup needs above it (including shadow clearance). */
   private int extraHeight(int board) {
     int strip = keyboard != null && keyboard.stripVisible() ? 96 : 0;
-    return Math.round(board * (popupVisible ? Math.max(strip, 156) : strip) / 906f);
+    return Math.round(board * (popupVisible ? Math.max(strip, 460) : strip) / 906f);
   }
 
   @Override

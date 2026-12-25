@@ -220,4 +220,9 @@
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Válassz alapértelmezett beszédfelismerőt az Android hangbeviteli beállításaiban, majd koppints újra a mikrofonra."</string>
     <string name="swipe_typing">"Csúsztatásos gépelés"</string>
+    <string name="switch_input">"Billentyűzetváltás"</string>
+    <string name="tools">"Eszközök"</string>
+    <string name="translate">"Fordítás"</string>
+    <string name="undo">"Visszavonás"</string>
+    <string name="key_shadows">"Billentyűárnyék"</string>
 </resources>
