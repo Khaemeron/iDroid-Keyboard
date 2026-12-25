@@ -44,7 +44,7 @@ final class SwipeDecoder {
                 new BufferedReader(
                     new InputStreamReader(
                         app.getAssets().open("swipe/" + language + ".txt"), StandardCharsets.UTF_8))) {
-              LOADED.put(language, new SwipeDecoder(reader.lines().toList()));
+              LOADED.put(language, new SwipeDecoder(reader.lines().collect(java.util.stream.Collectors.toList())));
             } catch (IOException failure) {
               REQUESTED.remove(language);
             }
