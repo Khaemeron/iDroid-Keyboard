@@ -845,6 +845,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   }
 
   private static final long SENSITIVE_CLIP_MS = 60_000;
+  private long sensitiveStamp;
   private final Runnable clearClip = () -> {
     if (clipboard != null && sensitiveClipStamp() == sensitiveStamp) {
       try {
@@ -854,7 +855,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       }
     }
   };
-  private long sensitiveStamp;
 
   /** When the current clip was copied, if its source marked it sensitive; otherwise -1. */
   private long sensitiveClipStamp() {
