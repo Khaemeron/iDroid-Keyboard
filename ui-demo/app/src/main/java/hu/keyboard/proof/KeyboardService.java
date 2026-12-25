@@ -117,6 +117,12 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                   y,
                   callback);
             });
+    composition.setCompleter(
+        prefix -> {
+          if (prefix.length() < 2 || !settings.enabled("autocomplete", true)) return java.util.List.of();
+          SwipeDecoder words = SwipeDecoder.get(this, settings.language());
+          return words == null ? java.util.List.of() : words.complete(prefix, 2);
+        });
     composition.setListener(
         value -> {
           shown = value;
@@ -209,6 +215,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     popupVisible = false;
     sensitive = isSensitive(info);
     clipboardOffer.clear();
+    composition.forgetRejected();
     composition.reset(correctionAllowed(info));
   }
 
@@ -267,6 +274,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       panel.add(getString(R.string.tools), () -> showPanel(true));
     } else {
       panel.add(getString(R.string.translate), this::translate);
+      panel.add(getString(R.string.clipboard), () -> showClipboard(pinned()));
+      panel.add(mark(getString(R.string.number_row_app), appFlag("number_row", false)),
+          () -> toggleForApp("number_row", false));
+      panel.add(mark(getString(R.string.auto_caps_app), appFlag("auto_caps", true)),
+          () -> toggleForApp("auto_caps", true));
       panel.add(getString(android.R.string.selectAll), () -> edit(android.R.id.selectAll));
       panel.add(getString(android.R.string.copy), () -> edit(android.R.id.copy));
       panel.add(getString(android.R.string.cut), () -> edit(android.R.id.cut));
@@ -287,13 +299,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
           new Intent(this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
     }
     panel.add("ABC", () -> showLetters(true));
-    root.removeAllViews();
-    root.addView(panel, new LinearLayout.LayoutParams(-1, boardHeight()));
-    if (settings.animate()) {
-      panel.setAlpha(0);
-      panel.setTranslationY(dp(24));
-      panel.animate().alpha(1).translationY(0).setDuration(140);
-    }
+    present(panel);
+  }
+
+  private static String mark(String label, boolean on) {
+    return (on ? "\u2713 " : "") + label;
   }
 
   private void edit(int action) {
@@ -349,6 +359,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   }
 
   private void clipChanged() {
+    scheduleClipClear();
     clipboardOffer.refresh(clipboardAllowed(), SystemClock.elapsedRealtime(), this::readClipboardText);
     refreshStrip();
   }
@@ -408,7 +419,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     super.onComputeInsets(insets);
     if (keyboard == null || keyboard.getParent() != root || searching) return;
     int board = boardHeight(), above = keyboard.getLayoutParams().height - board;
-    int hidden = above - (keyboard.stripVisible() ? Math.round(board * keyboard.strip() / 906f) : 0);
+    int hidden = above - Math.round(board * keyboard.topRoom() / 906f);
     if (hidden <= 0) return;
     insets.contentTopInsets += hidden;
     insets.visibleTopInsets += hidden;
@@ -434,7 +445,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     return !sensitive
         && !email(info)
         && !searching
-        && settings.enabled("auto_caps", true)
+        && appFlag("auto_caps", true)
         && ic != null
         && info != null
         && ic.getCursorCapsMode(info.inputType) != 0;
@@ -498,7 +509,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       swiped = null;
     }
     if (!wiped.isEmpty()) forgetWiped();
-    if (!value.codePoints().allMatch(Character::isLetterOrDigit) && !value.equals("'")) replaceShortcut();
+    if (!value.codePoints().allMatch(Character::isLetterOrDigit) && !value.equals("'")) replaceShortcut(value);
     if (value.equals(" ") && doubleSpacePeriod()) return;
     composition.type(value, x, y);
   }
@@ -667,6 +678,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       applyWindowTheme();
     } else if (keyboard.getParent() != null)
       ((android.view.ViewGroup) keyboard.getParent()).removeView(keyboard);
+    keyboard.setNumberRow(!searching && appFlag("number_row", false));
     int height = boardHeight();
     keyboard.setImeBoardPixels(height);
     keyboard.setSuggestionStrip(stripEnabled());
@@ -694,8 +706,9 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   /** Strip height, plus what an open accent popup needs above it (including shadow clearance). */
   private int extraHeight(int board) {
-    int strip = keyboard != null && keyboard.stripVisible() ? keyboard.strip() : 0;
-    return Math.round(board * (popupVisible ? Math.max(strip, 460) : strip) / 906f);
+    int room = keyboard == null ? 0 : keyboard.topRoom();
+    if (popupVisible) room = Math.max(room, 460 + (keyboard == null ? 0 : keyboard.numberRoom()));
+    return Math.round(board * room / 906f);
   }
 
   @Override
@@ -802,9 +815,133 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     applyHeight();
   }
 
+  /** English: a lone "i" becomes "I" when a space or sentence mark follows. */
+  private void capitalizeI(String separator) {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null || !" ,!?".contains(separator) || !settings.language().equals("en")
+        || !settings.enabled("autocorrect", true)
+        || !correctionAllowed(getCurrentInputEditorInfo())) return;
+    CharSequence before = ic.getTextBeforeCursor(2, 0);
+    if (before == null || before.length() == 0 || before.charAt(before.length() - 1) != 'i'
+        || (before.length() == 2 && !Character.isWhitespace(before.charAt(0)))) return;
+    composition.finish();
+    ic.deleteSurroundingText(1, 0);
+    ic.commitText("I", 1);
+  }
+
+  private String appKey(String key) {
+    EditorInfo info = getCurrentInputEditorInfo();
+    return "app." + (info == null ? "" : info.packageName) + "." + key;
+  }
+
+  /** A choice remembered for the app being typed in, else the general setting. */
+  private boolean appFlag(String key, boolean fallback) {
+    return settings.enabled(appKey(key), settings.enabled(key, fallback));
+  }
+
+  private void toggleForApp(String key, boolean fallback) {
+    settings.prefs.edit().putBoolean(appKey(key), !appFlag(key, fallback)).apply();
+    showLetters(true);
+  }
+
+  private static final long SENSITIVE_CLIP_MS = 60_000;
+  private final Runnable clearClip = () -> {
+    if (clipboard != null && sensitiveClipStamp() == sensitiveStamp) {
+      try {
+        clipboard.clearPrimaryClip();
+      } catch (SecurityException denied) {
+        android.util.Log.w("Keyboard", "Clipboard not cleared");
+      }
+    }
+  };
+  private long sensitiveStamp;
+
+  /** When the current clip was copied, if its source marked it sensitive; otherwise -1. */
+  private long sensitiveClipStamp() {
+    try {
+      ClipDescription d = clipboard == null ? null : clipboard.getPrimaryClipDescription();
+      return d != null && d.getExtras() != null
+          && d.getExtras().getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) ? d.getTimestamp() : -1;
+    } catch (SecurityException denied) {
+      return -1;
+    }
+  }
+
+  private void scheduleClipClear() {
+    stripHandler.removeCallbacks(clearClip);
+    sensitiveStamp = settings.enabled("clear_sensitive", true) ? sensitiveClipStamp() : -1;
+    if (sensitiveStamp >= 0)
+      stripHandler.postDelayed(clearClip,
+          Math.max(0, sensitiveStamp + SENSITIVE_CLIP_MS - System.currentTimeMillis()));
+  }
+
+  private java.util.List<String> pinned() {
+    java.util.List<String> out = new java.util.ArrayList<>();
+    try {
+      org.json.JSONArray array = new org.json.JSONArray(settings.text("pinned_clips", "[]"));
+      for (int i = 0; i < array.length(); i++) out.add(array.getString(i));
+    } catch (org.json.JSONException damaged) {
+      out.clear();
+    }
+    return out;
+  }
+
+  private void savePinned(java.util.List<String> clips) {
+    settings.prefs.edit().putString("pinned_clips", new org.json.JSONArray(clips).toString()).apply();
+    showClipboard(clips);
+  }
+
+  /** The copied text and pinned snippets. Text marked sensitive is never shown or pinned. */
+  private void showClipboard(java.util.List<String> clips) {
+    ToolsPanel panel = new ToolsPanel(this, settings, 1);
+    String current = readClipboardText();
+    if (current != null && !current.isBlank() && !clips.contains(current)) {
+      panel.add(shorten(current), () -> paste(current));
+      if (current.length() <= 2000)
+        panel.add("\uD83D\uDCCC " + getString(R.string.pin), () -> {
+          java.util.List<String> next = new java.util.ArrayList<>(clips);
+          next.add(0, current);
+          while (next.size() > 4) next.remove(next.size() - 1);
+          savePinned(next);
+        });
+    }
+    for (String clip : clips)
+      panel.add("\uD83D\uDCCC " + shorten(clip), () -> paste(clip), () -> {
+        java.util.List<String> next = new java.util.ArrayList<>(clips);
+        next.remove(clip);
+        savePinned(next);
+      });
+    if (!clips.isEmpty()) panel.add(getString(R.string.pinned_hint), () -> {});
+    panel.add("ABC", () -> showLetters(true));
+    present(panel);
+  }
+
+  private static String shorten(String text) {
+    String flat = text.strip().replaceAll("\\s+", " ");
+    return flat.length() > 40 ? flat.substring(0, 40) + "\u2026" : flat;
+  }
+
+  private void paste(String text) {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic != null) ic.commitText(text, 1);
+    showLetters(true);
+  }
+
+  private void present(ToolsPanel panel) {
+    root.removeAllViews();
+    root.addView(panel, new LinearLayout.LayoutParams(-1, boardHeight()));
+    if (settings.animate()) {
+      panel.setAlpha(0);
+      panel.setTranslationY(dp(24));
+      panel.animate().alpha(1).translationY(0).setDuration(140);
+    }
+  }
+
   /** Swaps a finished shortcut such as "omw" for the user's own expansion. */
-  private void replaceShortcut() {
-    if (sensitive || !settings.enabled("auto_replace", true)) return;
+  private void replaceShortcut(String value) {
+    if (sensitive) return;
+    capitalizeI(value);
+    if (!settings.enabled("auto_replace", true)) return;
     String list = settings.text("replacements", "");
     InputConnection ic = getCurrentInputConnection();
     CharSequence before = list.isEmpty() || ic == null ? null : ic.getTextBeforeCursor(64, 0);

@@ -56,7 +56,11 @@ plain text. The clipboard reader is not called while the offer is disabled, the
 input view is hidden, or the editor is a password/no-learning field. Pending offers
 are dropped on hiding the keyboard or revoking eligibility, and expire after 90
 seconds. A sensitive-marked clipboard clears the previous offer. The application
-does not keep a clipboard-history database. Android application
+does not keep a clipboard-history database. Text you explicitly pin (at most four
+items, never text marked sensitive) and per-app number-row and auto-capitalization
+choices, keyed by package name, are kept in private app preferences until removed.
+Clips marked sensitive are cleared from the system clipboard after one minute
+unless that setting is turned off. Android application
 backup is disabled in the manifest. Clearing application storage or uninstalling
 removes the application's private files and preferences.
 

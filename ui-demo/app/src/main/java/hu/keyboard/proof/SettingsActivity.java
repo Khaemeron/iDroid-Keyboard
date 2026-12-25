@@ -448,6 +448,9 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.swipe_typing), "swipe", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
+    toggle(getString(R.string.number_row), "number_row", false);
+    toggle(getString(R.string.autocomplete), "autocomplete", true);
+    toggle(getString(R.string.clear_sensitive), "clear_sensitive", true);
     toggle(getString(R.string.auto_replace), "auto_replace", true);
     row(getString(R.string.replacements), "", getString(R.string.replacements_hint), this::editReplacements, false);
     section(getString(R.string.keys));
@@ -565,6 +568,14 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.feedback));
     timing(getString(R.string.sound_volume), "sound_volume", 30, 5, 100, "%", getString(R.string.key_sound));
     toggle(getString(R.string.vibration), "haptic", true);
+    choice(getString(R.string.haptic_strength), "haptic_strength",
+        new String[] {getString(R.string.system_default), getString(R.string.strength_light),
+            getString(R.string.strength_medium), getString(R.string.strength_strong)},
+        new String[] {"system", "light", "medium", "strong"}, "system", false);
+    choice(getString(R.string.sound_profile), "sound_profile",
+        new String[] {getString(R.string.system_default), getString(R.string.sound_pop),
+            getString(R.string.sound_click), getString(R.string.sound_wood)},
+        new String[] {"system", "pop", "click", "wood"}, "system", false);
     toggle(getString(R.string.key_sound), "sound", false);
     note(getString(R.string.feedback_note));
   }

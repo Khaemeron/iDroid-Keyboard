@@ -216,7 +216,7 @@
     <string name="speech_consent_allow">"Toestaan"</string>
     <string name="speech_consent_decline">"Niet nu"</string>
     <string name="speech_ready">"Toestemming opgeslagen. Tik opnieuw op de microfoon om te dicteren."</string>
-    <string name="privacy_summary">"Lokaal typen\nTypen, correctie en emoji zoeken werken op dit apparaat. Geen internetmachtiging, account, analyse, ontwikkelaarsserver of GitHub-verbinding op de achtergrond. GitHub bevat de broncode, geen typedienst.\n\nOptioneel dicteren\nEen externe herkenner, meestal Google, kan na aparte toestemming en microfoonmachtiging audio opnemen en uploaden. Je kunt toestemming intrekken in de dicteerinstellingen.\n\nAndroid-waarschuwingen\nEen toetsenbord kan ontvangen wat je typt. De Android-waarschuwing beschrijft deze mogelijkheid; op zichzelf is dit geen malwaremelding. Open source garandeert geen veilige APK. Beoordeel Play Protect-, handtekening- en manipulatiemeldingen afzonderlijk. Deze preview heeft geen vertrouwde productiehandtekening of onafhankelijke veiligheidsgarantie.\n\nLokale opslag\nInstellingen, recente emoji, woordenboeken en een optioneel lettertype blijven in privéopslag. Klembordsuggesties staan standaard uit. Er is geen typgeschiedenis. De app die je tekst ontvangt heeft een eigen privacybeleid."</string>
+    <string name="privacy_summary">"Lokaal typen\nTypen, correctie en emoji zoeken werken op dit apparaat. Geen internetmachtiging, account, analyse, ontwikkelaarsserver of GitHub-verbinding op de achtergrond. GitHub bevat de broncode, geen typedienst.\n\nOptioneel dicteren\nEen externe herkenner, meestal Google, kan na aparte toestemming en microfoonmachtiging audio opnemen en uploaden. Je kunt toestemming intrekken in de dicteerinstellingen.\n\nAndroid-waarschuwingen\nEen toetsenbord kan ontvangen wat je typt. De Android-waarschuwing beschrijft deze mogelijkheid; op zichzelf is dit geen malwaremelding. Open source garandeert geen veilige APK. Beoordeel Play Protect-, handtekening- en manipulatiemeldingen afzonderlijk. Deze preview heeft geen vertrouwde productiehandtekening of onafhankelijke veiligheidsgarantie.\n\nLokale opslag\nInstellingen, recente emoji, woordenboeken en een optioneel lettertype blijven in privéopslag. Klembordsuggesties staan standaard uit. Er is geen typgeschiedenis. De app die je tekst ontvangt heeft een eigen privacybeleid. Vastgezette tekstfragmenten en toetsenbordkeuzes per app worden daar ook bewaard."</string>
     <string name="emoji_panel">Paneel</string>
     <string name="recognizer_setup">"Kies een standaard spraakherkenner in de Android-instellingen voor spraakinvoer en tik opnieuw op de microfoon."</string>
     <string name="swipe_typing">"Typen met vegen"</string>
@@ -233,4 +233,20 @@
     <string name="replacements">"Tekstvervangingen"</string>
     <string name="replacements_hint">"Eén per regel: afkorting=tekst"</string>
     <string name="sound_volume">"Geluidsvolume"</string>
+    <string name="number_row">"Cijferrij"</string>
+    <string name="number_row_app">"Cijferrij in deze app"</string>
+    <string name="auto_caps_app">"Automatische hoofdletters in deze app"</string>
+    <string name="autocomplete">"Woorden aanvullen"</string>
+    <string name="clipboard">"Klembord"</string>
+    <string name="pin">"Vastzetten"</string>
+    <string name="pinned_hint">"Houd een vastgezet item ingedrukt om het te verwijderen"</string>
+    <string name="clear_sensitive">"Gevoelige kopieën na 1 minuut wissen"</string>
+    <string name="haptic_strength">"Trilsterkte"</string>
+    <string name="sound_profile">"Geluidsstijl"</string>
+    <string name="strength_light">"Licht"</string>
+    <string name="strength_medium">"Gemiddeld"</string>
+    <string name="strength_strong">"Sterk"</string>
+    <string name="sound_pop">"Plop"</string>
+    <string name="sound_click">"Klik"</string>
+    <string name="sound_wood">"Hout"</string>
 </resources>

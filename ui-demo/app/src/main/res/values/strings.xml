@@ -226,7 +226,7 @@
     <string name="speech_consent_allow">"Allow"</string>
     <string name="speech_consent_decline">"Not now"</string>
     <string name="speech_ready">"Approval saved. Tap the microphone again to dictate."</string>
-    <string name="privacy_summary">"Local typing\nTyping, correction and emoji search run on this device. There is no Internet permission, account, analytics, developer server or background GitHub connection. GitHub hosts the source, not a typing service.\n\nOptional dictation\nAn external recognizer, usually Google, may record and upload audio after separate approval and microphone permission. You can revoke approval in dictation settings.\n\nAndroid warnings\nA keyboard can receive what you type. Android’s keyboard warning describes this capability; it is not by itself a malware finding. Open source does not guarantee a safe APK. Review Play Protect, signature and tampering alerts separately. This preview has no trusted production signing identity or independent security guarantee.\n\nLocal storage\nSettings, recent emoji, dictionaries and an optional font stay in private app storage. Clipboard offers are off by default. There is no typing-history database. The app receiving your text has its own privacy policy."</string>
+    <string name="privacy_summary">"Local typing\nTyping, correction and emoji search run on this device. There is no Internet permission, account, analytics, developer server or background GitHub connection. GitHub hosts the source, not a typing service.\n\nOptional dictation\nAn external recognizer, usually Google, may record and upload audio after separate approval and microphone permission. You can revoke approval in dictation settings.\n\nAndroid warnings\nA keyboard can receive what you type. Android’s keyboard warning describes this capability; it is not by itself a malware finding. Open source does not guarantee a safe APK. Review Play Protect, signature and tampering alerts separately. This preview has no trusted production signing identity or independent security guarantee.\n\nLocal storage\nSettings, recent emoji, dictionaries and an optional font stay in private app storage. Clipboard offers are off by default. There is no typing-history database. The app receiving your text has its own privacy policy. Snippets you pin and per-app keyboard choices are stored there too."</string>
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Select a default speech recognizer in Android voice input settings, then tap the microphone again."</string>
     <string name="swipe_typing">"Swipe typing"</string>
@@ -248,4 +248,20 @@
     <string name="replacements_hint">"One per line: shortcut=text"</string>
     <string name="sound_volume">"Sound volume"</string>
     <string name="theme_duskwolf" translatable="false">Duskwolf</string>
+    <string name="number_row">"Number row"</string>
+    <string name="number_row_app">"Number row in this app"</string>
+    <string name="auto_caps_app">"Auto-caps in this app"</string>
+    <string name="autocomplete">"Word completion"</string>
+    <string name="clipboard">"Clipboard"</string>
+    <string name="pin">"Pin"</string>
+    <string name="pinned_hint">"Hold a pinned item to remove it"</string>
+    <string name="clear_sensitive">"Clear sensitive copies after 1 minute"</string>
+    <string name="haptic_strength">"Vibration strength"</string>
+    <string name="sound_profile">"Sound style"</string>
+    <string name="strength_light">"Light"</string>
+    <string name="strength_medium">"Medium"</string>
+    <string name="strength_strong">"Strong"</string>
+    <string name="sound_pop">"Pop"</string>
+    <string name="sound_click">"Click"</string>
+    <string name="sound_wood">"Wood"</string>
 </resources>

@@ -23,6 +23,14 @@ final class ToolsPanel extends LinearLayout {
     setPadding(dp(8), dp(8), dp(8), dp(24));
   }
 
+  void add(String label, Runnable action, Runnable hold) {
+    add(label, action);
+    row.getChildAt(row.getChildCount() - 1).setOnLongClickListener(v -> {
+      hold.run();
+      return true;
+    });
+  }
+
   void add(String label, Runnable action) {
     if (row == null || row.getChildCount() == columns) {
       row = new LinearLayout(getContext());
@@ -31,6 +39,8 @@ final class ToolsPanel extends LinearLayout {
     TextView button = new TextView(getContext());
     button.setText(label);
     button.setTextSize(15);
+    button.setMaxLines(2);
+    button.setPadding(dp(8), 0, dp(8), 0);
     button.setGravity(Gravity.CENTER);
     button.setTextColor(dark ? 0xffffffff : 0xff000000);
     GradientDrawable shape = new GradientDrawable();

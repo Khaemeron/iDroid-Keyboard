@@ -216,7 +216,7 @@
     <string name="speech_consent_allow">"Autoriser"</string>
     <string name="speech_consent_decline">"Plus tard"</string>
     <string name="speech_ready">"Accord enregistré. Touchez à nouveau le micro pour dicter."</string>
-    <string name="privacy_summary">"Saisie locale\nLa saisie, la correction et la recherche emoji fonctionnent sur cet appareil. Aucun accès Internet, compte, analyse, serveur du développeur ou connexion GitHub en arrière-plan. GitHub héberge le code, pas un service de saisie.\n\nDictée facultative\nUn service externe, généralement Google, peut enregistrer et envoyer l’audio après accord distinct et autorisation du micro. L’accord peut être retiré dans les réglages de dictée.\n\nAvertissements Android\nUn clavier peut recevoir vos saisies. L’avertissement Android décrit cette capacité ; il ne prouve pas à lui seul un logiciel malveillant. L’open source ne garantit pas un APK sûr. Examinez séparément les alertes Play Protect, de signature ou de modification. Cet aperçu n’a ni signature de production de confiance ni garantie de sécurité indépendante.\n\nStockage local\nRéglages, emojis récents, dictionnaires et police facultative restent dans le stockage privé. Les propositions du presse-papiers sont désactivées par défaut. Aucun historique de saisie n’est conservé. L’application recevant le texte a sa propre politique de confidentialité."</string>
+    <string name="privacy_summary">"Saisie locale\nLa saisie, la correction et la recherche emoji fonctionnent sur cet appareil. Aucun accès Internet, compte, analyse, serveur du développeur ou connexion GitHub en arrière-plan. GitHub héberge le code, pas un service de saisie.\n\nDictée facultative\nUn service externe, généralement Google, peut enregistrer et envoyer l’audio après accord distinct et autorisation du micro. L’accord peut être retiré dans les réglages de dictée.\n\nAvertissements Android\nUn clavier peut recevoir vos saisies. L’avertissement Android décrit cette capacité ; il ne prouve pas à lui seul un logiciel malveillant. L’open source ne garantit pas un APK sûr. Examinez séparément les alertes Play Protect, de signature ou de modification. Cet aperçu n’a ni signature de production de confiance ni garantie de sécurité indépendante.\n\nStockage local\nRéglages, emojis récents, dictionnaires et police facultative restent dans le stockage privé. Les propositions du presse-papiers sont désactivées par défaut. Aucun historique de saisie n’est conservé. L’application recevant le texte a sa propre politique de confidentialité. Les extraits épinglés et les choix de clavier par application y sont aussi stockés."</string>
     <string name="emoji_panel">Panneau</string>
     <string name="recognizer_setup">"Choisissez un service de reconnaissance vocale par défaut dans les paramètres de saisie vocale Android, puis touchez à nouveau le micro."</string>
     <string name="swipe_typing">"Saisie par glissement"</string>
@@ -233,4 +233,20 @@
     <string name="replacements">"Remplacements de texte"</string>
     <string name="replacements_hint">"Un par ligne : raccourci=texte"</string>
     <string name="sound_volume">"Volume des sons"</string>
+    <string name="number_row">"Rangée de chiffres"</string>
+    <string name="number_row_app">"Rangée de chiffres dans cette appli"</string>
+    <string name="auto_caps_app">"Majuscules auto dans cette appli"</string>
+    <string name="autocomplete">"Complétion des mots"</string>
+    <string name="clipboard">"Presse-papiers"</string>
+    <string name="pin">"Épingler"</string>
+    <string name="pinned_hint">"Maintenez un élément épinglé pour le retirer"</string>
+    <string name="clear_sensitive">"Effacer les copies sensibles après 1 minute"</string>
+    <string name="haptic_strength">"Intensité des vibrations"</string>
+    <string name="sound_profile">"Style de son"</string>
+    <string name="strength_light">"Légère"</string>
+    <string name="strength_medium">"Moyenne"</string>
+    <string name="strength_strong">"Forte"</string>
+    <string name="sound_pop">"Pop"</string>
+    <string name="sound_click">"Clic"</string>
+    <string name="sound_wood">"Bois"</string>
 </resources>

@@ -93,6 +93,50 @@ public final class KeyboardProofView extends View {
     return imeMode && settings.landscape() ? 150 : 96;
   }
 
+  private static final int NUMBER_ROOM = 150;
+  private boolean numberRow;
+  private final List<Key> digits = new ArrayList<>();
+
+  public void setNumberRow(boolean shown) {
+    if (numberRow != shown) {
+      numberRow = shown;
+      invalidate();
+    }
+  }
+
+  /** Extra height for the optional number row; landscape keeps the key grid short instead. */
+  public int numberRoom() {
+    return imeMode && numberRow && !emojiSearch && !settings.landscape() ? NUMBER_ROOM : 0;
+  }
+
+  /** Everything reserved above the letter rows. */
+  public int topRoom() {
+    return (stripVisible() ? strip() : 0) + numberRoom();
+  }
+
+  private List<Key> visibleKeys() {
+    if (numberRoom() == 0) return keys(page);
+    if (digits.isEmpty())
+      for (int i = 0; i < 10; i++) {
+        float left = 12 + i * 116f;
+        digits.add(new Key("1234567890".substring(i, i + 1),
+            new RectF(left, 1578, left + 101, 1694)));
+      }
+    List<Key> all = new ArrayList<>(digits);
+    all.addAll(keys(page));
+    return all;
+  }
+
+  private void tap() {
+    if (!settings.enabled("haptic", true)) return;
+    String strength = settings.text("haptic_strength", "system");
+    performHapticFeedback(
+        strength.equals("light") ? HapticFeedbackConstants.CLOCK_TICK
+            : strength.equals("medium") ? HapticFeedbackConstants.CONTEXT_CLICK
+            : strength.equals("strong") ? HapticFeedbackConstants.LONG_PRESS
+            : HapticFeedbackConstants.KEYBOARD_TAP);
+  }
+
   /** Reserves the strip area above the keys; accent popups and key previews draw inside it. */
   public void setSuggestionStrip(boolean shown) {
     stripShown = shown;
@@ -636,7 +680,7 @@ public final class KeyboardProofView extends View {
   }
 
   private void drawBackdrop(Canvas c) {
-    float top = emojiSearch ? PANEL_TOP : 1652 - (stripVisible() ? strip() : 0);
+    float top = emojiSearch ? PANEL_TOP : 1652 - topRoom();
     fill(BOARD);
     if (imeMode && settings.landscape()) {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
@@ -665,7 +709,7 @@ public final class KeyboardProofView extends View {
   private void drawBoard(Canvas c) {
     boolean dark = isDark();
     if (stripVisible()) drawStrip(c, dark);
-    for (Key k : keys(page)) {
+    for (Key k : visibleKeys()) {
       boolean down = pressed == k || (popupKey != null && k.label.equals(popupKey));
       int keyColor =
           dark
@@ -783,7 +827,7 @@ public final class KeyboardProofView extends View {
 
   private void drawStrip(Canvas c, boolean dark) {
     // The strip also uses the gap above the first key row (keys start at 1728).
-    float top = 1652 - strip() + 4, bottom = 1712, slot = W / 3;
+    float top = 1652 - topRoom() + 4, bottom = 1712 - numberRoom(), slot = W / 3;
     String[] slots = stripSlots();
     boolean idleClip = (dictation != null || suggestions.typed().isEmpty()) && slots[1] != null && slots[0] == null;
     for (int i = 0; i < 3; i++) {
@@ -831,7 +875,7 @@ public final class KeyboardProofView extends View {
   }
 
   private int stripSlotAt(float x, float y) {
-    if (!stripVisible() || y < 1652 - strip() || y >= 1696) return -1;
+    if (!stripVisible() || y < 1652 - topRoom() || y >= 1696 - numberRoom()) return -1;
     String[] slots = stripSlots();
     if (dictation != null || (suggestions.typed().isEmpty() && slots[0] == null))
       return slots[1] == null ? -1 : 1;
@@ -859,12 +903,13 @@ public final class KeyboardProofView extends View {
   /** iPhone-style callout above a pressed character key. */
   private void drawKeyPreview(Canvas c, Key k, boolean dark) {
     if (privateEditor || !settings.enabled("key_preview", true)) return;
+    if (k.rect.top < 1700) return; // the number row has no room for a preview above it
     String label = k.label;
     if (ICON_KEYS.contains(k.label) || label.length() > 2 || List.of(CONTROLS).contains(label))
       return;
     if (page.equals("letters") && !upper) label = label.toLowerCase(locale());
     float keyHeight = k.rect.height(), headTop = k.rect.top - keyHeight * 1.18f;
-    float limit = PANEL_TOP - (stripVisible() ? strip() : 0);
+    float limit = PANEL_TOP - topRoom();
     if (headTop < limit) return;
     float half = k.rect.width() * 0.78f;
     float left = Math.max(4, k.rect.centerX() - half), right = Math.min(W - 4, left + 2 * half);
@@ -1136,8 +1181,8 @@ public final class KeyboardProofView extends View {
   }
 
   private Key hit(float x, float y) {
-    if (x < 0 || x > W || y < 1696 || y >= 2355) return null;
-    List<Key> keys = keys(page);
+    if (x < 0 || x > W || y < 1696 - numberRoom() || y >= 2355) return null;
+    List<Key> keys = visibleKeys();
     float rowY = 0, bestY = Float.MAX_VALUE;
     for (Key key : keys) {
       float dy = Math.abs(y - key.rect.centerY());
@@ -1161,8 +1206,24 @@ public final class KeyboardProofView extends View {
     return nearest;
   }
 
+  private void playKeySound() {
+    float volume = settings.number("sound_volume", 30) / 100f;
+    String profile = settings.text("sound_profile", "system");
+    if (!profile.equals("system")) {
+      KeySounds.play(profile, volume);
+      return;
+    }
+    ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE))
+        .playSoundEffect(
+            pressed.label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
+                : pressed.label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
+                : pressed.label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
+                : android.media.AudioManager.FX_KEYPRESS_STANDARD,
+            volume);
+  }
+
   private void scheduleAccent(Key key) {
-    if (key != null && popups().containsKey(key.label))
+    if (key != null && key.rect.top >= 1700 && popups().containsKey(key.label))
       handler.postDelayed(
           () -> {
             if (pressed == key && !longPressed) openPopup(key.label);
@@ -1386,8 +1447,7 @@ public final class KeyboardProofView extends View {
       stripSlot = stripSlotAt(x, y);
       if (stripSlot >= 0) {
         pressed = null;
-        if (settings.enabled("haptic", true))
-          performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        tap();
         invalidate();
         return true;
       }
@@ -1444,16 +1504,8 @@ public final class KeyboardProofView extends View {
         SwipeDecoder.get(getContext(), settings.language()); // start loading in the background
       }
       if (pressed != null) {
-        if (settings.enabled("haptic", true))
-          performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        if (settings.enabled("sound", false))
-          ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE))
-              .playSoundEffect(
-                  pressed.label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
-                      : pressed.label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
-                      : pressed.label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
-                      : android.media.AudioManager.FX_KEYPRESS_STANDARD,
-                  settings.number("sound_volume", 30) / 100f);
+        tap();
+        if (settings.enabled("sound", false)) playKeySound();
         if (pressed.label.equals("delete")) {
           deleteRepeats = 0;
           erase();
@@ -1500,8 +1552,7 @@ public final class KeyboardProofView extends View {
         longPressed = true;
         deleteStartX = x + 20;
         output.deleteWord();
-        if (settings.enabled("haptic", true))
-          performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        tap();
         return true;
       }
       if (deleteSwiping) return true;

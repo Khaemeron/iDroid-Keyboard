@@ -216,7 +216,7 @@
     <string name="speech_consent_allow">"Permitir"</string>
     <string name="speech_consent_decline">"Ahora no"</string>
     <string name="speech_ready">"Aprobación guardada. Toca otra vez el micrófono para dictar."</string>
-    <string name="privacy_summary">"Escritura local\nLa escritura, corrección y búsqueda de emojis se ejecutan en este dispositivo. Sin permiso de Internet, cuenta, analítica, servidor del desarrollador ni conexión a GitHub en segundo plano. GitHub aloja el código, no un servicio de escritura.\n\nDictado opcional\nUn servicio externo, normalmente Google, puede grabar y subir audio tras una aprobación independiente y permiso del micrófono. Puedes revocar la aprobación en los ajustes de dictado.\n\nAvisos de Android\nUn teclado puede recibir lo que escribes. El aviso de Android describe esta capacidad; por sí solo no indica malware. El código abierto no garantiza un APK seguro. Revisa por separado las alertas de Play Protect, firma y manipulación. Esta versión previa no tiene firma de producción de confianza ni garantía de seguridad independiente.\n\nAlmacenamiento local\nAjustes, emojis recientes, diccionarios y fuente opcional quedan en almacenamiento privado. Las sugerencias del portapapeles están desactivadas de forma predeterminada. No hay historial de escritura. La aplicación que recibe el texto tiene su propia política de privacidad."</string>
+    <string name="privacy_summary">"Escritura local\nLa escritura, corrección y búsqueda de emojis se ejecutan en este dispositivo. Sin permiso de Internet, cuenta, analítica, servidor del desarrollador ni conexión a GitHub en segundo plano. GitHub aloja el código, no un servicio de escritura.\n\nDictado opcional\nUn servicio externo, normalmente Google, puede grabar y subir audio tras una aprobación independiente y permiso del micrófono. Puedes revocar la aprobación en los ajustes de dictado.\n\nAvisos de Android\nUn teclado puede recibir lo que escribes. El aviso de Android describe esta capacidad; por sí solo no indica malware. El código abierto no garantiza un APK seguro. Revisa por separado las alertas de Play Protect, firma y manipulación. Esta versión previa no tiene firma de producción de confianza ni garantía de seguridad independiente.\n\nAlmacenamiento local\nAjustes, emojis recientes, diccionarios y fuente opcional quedan en almacenamiento privado. Las sugerencias del portapapeles están desactivadas de forma predeterminada. No hay historial de escritura. La aplicación que recibe el texto tiene su propia política de privacidad. Los fragmentos fijados y las preferencias del teclado por app también se guardan ahí."</string>
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Selecciona un reconocedor de voz predeterminado en los ajustes de entrada de voz de Android y vuelve a tocar el micrófono."</string>
     <string name="swipe_typing">"Escritura deslizando"</string>
@@ -233,4 +233,20 @@
     <string name="replacements">"Sustituciones de texto"</string>
     <string name="replacements_hint">"Una por línea: atajo=texto"</string>
     <string name="sound_volume">"Volumen del sonido"</string>
+    <string name="number_row">"Fila de números"</string>
+    <string name="number_row_app">"Fila de números en esta app"</string>
+    <string name="auto_caps_app">"Mayúsculas automáticas en esta app"</string>
+    <string name="autocomplete">"Completar palabras"</string>
+    <string name="clipboard">"Portapapeles"</string>
+    <string name="pin">"Fijar"</string>
+    <string name="pinned_hint">"Mantén pulsado un elemento fijado para quitarlo"</string>
+    <string name="clear_sensitive">"Borrar copias sensibles tras 1 minuto"</string>
+    <string name="haptic_strength">"Intensidad de vibración"</string>
+    <string name="sound_profile">"Estilo de sonido"</string>
+    <string name="strength_light">"Suave"</string>
+    <string name="strength_medium">"Media"</string>
+    <string name="strength_strong">"Fuerte"</string>
+    <string name="sound_pop">"Pop"</string>
+    <string name="sound_click">"Clic"</string>
+    <string name="sound_wood">"Madera"</string>
 </resources>

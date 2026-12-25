@@ -53,6 +53,17 @@ final class SwipeDecoder {
     return ready;
   }
 
+  /** Up to {@code limit} longer words starting with the prefix, most frequent first. */
+  List<String> complete(String prefix, int limit) {
+    List<String> found = new ArrayList<>();
+    for (int i = 0; i < words.size() && found.size() < limit; i++) {
+      String word = words.get(i);
+      if (word.length() > prefix.length() && word.regionMatches(true, 0, prefix, 0, prefix.length()))
+        found.add(word);
+    }
+    return found;
+  }
+
   /** The key for a letter, falling back to its base letter for accented ones. */
   private static float[] center(Map<Integer, float[]> keys, int letter) {
     float[] key = keys.get(letter);

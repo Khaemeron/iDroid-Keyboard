@@ -49,6 +49,9 @@ final class CompositionSession {
   private boolean enabled, blocked, autocorrect = true;
   private long generation;
   private Listener listener = value -> {};
+  private java.util.function.Function<String, List<String>> completer = prefix -> List.of();
+  // Words the user restored after a correction; left alone until the next field. Never stored.
+  private final Set<String> rejected = new HashSet<>();
 
   CompositionSession(Editor editor, Engine engine) {
     this.editor = editor;
@@ -58,6 +61,15 @@ final class CompositionSession {
   /** With autocorrection off, candidates are still offered but the typed word is kept. */
   void setAutocorrect(boolean value) {
     autocorrect = value;
+  }
+
+  /** Longer words that start with the typed one, most frequent first. */
+  void setCompleter(java.util.function.Function<String, List<String>> value) {
+    completer = value;
+  }
+
+  void forgetRejected() {
+    rejected.clear();
   }
 
   void setListener(Listener value) {
@@ -162,6 +174,13 @@ final class CompositionSession {
     seen.add(typed.toLowerCase(Locale.ROOT));
     if (best != null) seen.add(best.toLowerCase(Locale.ROOT));
     if (best != null && correction == null) others.add(best);
+    // One completion goes first; the dictionary's own candidates fill what is left.
+    if (others.size() < (correction == null ? 2 : 1))
+      for (String word : completer.apply(typed))
+        if (seen.add(word.toLowerCase(Locale.ROOT))) {
+          others.add(matchCase(typed, word));
+          break;
+        }
     if (ready != null)
       for (Candidate c : ready.candidates()) {
         if (others.size() >= (correction == null ? 2 : 1)) break;
@@ -200,6 +219,7 @@ final class CompositionSession {
   private String bestCorrection() {
     String original = word.toString();
     if (original.isEmpty() || ready == null || ready.candidates().isEmpty()) return null;
+    if (rejected.contains(original.toLowerCase(Locale.ROOT))) return null;
     boolean known = ready.originalKnown();
     int length = original.codePointCount(0, original.length());
     float own = -1;
@@ -275,6 +295,7 @@ final class CompositionSession {
           && editor.before(suffix.length()).equals(suffix)
           && editor.deleteBefore(suffix.length())) {
         editor.commit(original);
+        rejected.add(original.toLowerCase(Locale.ROOT));
         blocked = true;
         return true;
       }

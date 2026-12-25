@@ -216,7 +216,7 @@
     <string name="speech_consent_allow">"Zezwól"</string>
     <string name="speech_consent_decline">"Nie teraz"</string>
     <string name="speech_ready">"Zgoda zapisana. Dotknij mikrofonu ponownie, aby dyktować."</string>
-    <string name="privacy_summary">"Lokalne pisanie\nPisanie, korekta i wyszukiwanie emoji działają na urządzeniu. Brak uprawnienia Internetu, konta, analityki, serwera twórcy i połączenia z GitHubem w tle. GitHub udostępnia kod, a nie usługę pisania.\n\nOpcjonalne dyktowanie\nZewnętrzna usługa, zwykle Google, może nagrywać i wysyłać dźwięk po osobnej zgodzie i udzieleniu uprawnienia mikrofonu. Zgodę można cofnąć w ustawieniach dyktowania.\n\nOstrzeżenia Androida\nKlawiatura może otrzymywać wpisywany tekst. Ostrzeżenie Androida opisuje tę możliwość; samo w sobie nie jest wykryciem malware. Otwarty kod nie gwarantuje bezpiecznego APK. Osobno sprawdzaj alerty Play Protect, podpisu i modyfikacji. Ta wersja podglądowa nie ma zaufanego podpisu produkcyjnego ani niezależnej gwarancji bezpieczeństwa.\n\nLokalne dane\nUstawienia, ostatnie emoji, słowniki i opcjonalna czcionka pozostają w prywatnej pamięci aplikacji. Podpowiedzi schowka są domyślnie wyłączone. Brak bazy historii pisania. Aplikacja otrzymująca tekst ma własną politykę prywatności."</string>
+    <string name="privacy_summary">"Lokalne pisanie\nPisanie, korekta i wyszukiwanie emoji działają na urządzeniu. Brak uprawnienia Internetu, konta, analityki, serwera twórcy i połączenia z GitHubem w tle. GitHub udostępnia kod, a nie usługę pisania.\n\nOpcjonalne dyktowanie\nZewnętrzna usługa, zwykle Google, może nagrywać i wysyłać dźwięk po osobnej zgodzie i udzieleniu uprawnienia mikrofonu. Zgodę można cofnąć w ustawieniach dyktowania.\n\nOstrzeżenia Androida\nKlawiatura może otrzymywać wpisywany tekst. Ostrzeżenie Androida opisuje tę możliwość; samo w sobie nie jest wykryciem malware. Otwarty kod nie gwarantuje bezpiecznego APK. Osobno sprawdzaj alerty Play Protect, podpisu i modyfikacji. Ta wersja podglądowa nie ma zaufanego podpisu produkcyjnego ani niezależnej gwarancji bezpieczeństwa.\n\nLokalne dane\nUstawienia, ostatnie emoji, słowniki i opcjonalna czcionka pozostają w prywatnej pamięci aplikacji. Podpowiedzi schowka są domyślnie wyłączone. Brak bazy historii pisania. Aplikacja otrzymująca tekst ma własną politykę prywatności. Tam też zapisywane są przypięte fragmenty i ustawienia klawiatury dla poszczególnych aplikacji."</string>
     <string name="emoji_panel">Panel</string>
     <string name="recognizer_setup">"Wybierz domyślną usługę rozpoznawania mowy w ustawieniach wprowadzania głosowego Androida i ponownie dotknij mikrofonu."</string>
     <string name="swipe_typing">"Pisanie gestami"</string>
@@ -233,4 +233,20 @@
     <string name="replacements">"Zamienniki tekstu"</string>
     <string name="replacements_hint">"Po jednym w wierszu: skrót=tekst"</string>
     <string name="sound_volume">"Głośność dźwięku"</string>
+    <string name="number_row">"Rząd cyfr"</string>
+    <string name="number_row_app">"Rząd cyfr w tej aplikacji"</string>
+    <string name="auto_caps_app">"Autokapitalizacja w tej aplikacji"</string>
+    <string name="autocomplete">"Uzupełnianie słów"</string>
+    <string name="clipboard">"Schowek"</string>
+    <string name="pin">"Przypnij"</string>
+    <string name="pinned_hint">"Przytrzymaj przypięty element, aby go usunąć"</string>
+    <string name="clear_sensitive">"Czyść poufne kopie po 1 minucie"</string>
+    <string name="haptic_strength">"Siła wibracji"</string>
+    <string name="sound_profile">"Styl dźwięku"</string>
+    <string name="strength_light">"Lekka"</string>
+    <string name="strength_medium">"Średnia"</string>
+    <string name="strength_strong">"Mocna"</string>
+    <string name="sound_pop">"Pyknięcie"</string>
+    <string name="sound_click">"Klik"</string>
+    <string name="sound_wood">"Drewno"</string>
 </resources>

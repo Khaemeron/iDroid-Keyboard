@@ -216,7 +216,7 @@
     <string name="speech_consent_allow">"Permitir"</string>
     <string name="speech_consent_decline">"Agora não"</string>
     <string name="speech_ready">"Aprovação salva. Toque novamente no microfone para ditar."</string>
-    <string name="privacy_summary">"Digitação local\nDigitação, correção e busca de emojis funcionam neste dispositivo. Sem permissão de Internet, conta, análise, servidor do desenvolvedor ou conexão ao GitHub em segundo plano. O GitHub hospeda o código, não um serviço de digitação.\n\nDitado opcional\nUm reconhecedor externo, geralmente Google, pode gravar e enviar áudio após aprovação separada e permissão do microfone. Você pode revogar a aprovação nas configurações de ditado.\n\nAvisos do Android\nUm teclado pode receber o que você digita. O aviso do Android descreve essa capacidade; sozinho não indica malware. Código aberto não garante um APK seguro. Avalie separadamente alertas do Play Protect, de assinatura e adulteração. Esta prévia não tem assinatura de produção confiável nem garantia independente de segurança.\n\nArmazenamento local\nConfigurações, emojis recentes, dicionários e uma fonte opcional ficam no armazenamento privado. Sugestões da área de transferência vêm desativadas. Não há histórico de digitação. O aplicativo que recebe o texto tem sua própria política de privacidade."</string>
+    <string name="privacy_summary">"Digitação local\nDigitação, correção e busca de emojis funcionam neste dispositivo. Sem permissão de Internet, conta, análise, servidor do desenvolvedor ou conexão ao GitHub em segundo plano. O GitHub hospeda o código, não um serviço de digitação.\n\nDitado opcional\nUm reconhecedor externo, geralmente Google, pode gravar e enviar áudio após aprovação separada e permissão do microfone. Você pode revogar a aprovação nas configurações de ditado.\n\nAvisos do Android\nUm teclado pode receber o que você digita. O aviso do Android descreve essa capacidade; sozinho não indica malware. Código aberto não garante um APK seguro. Avalie separadamente alertas do Play Protect, de assinatura e adulteração. Esta prévia não tem assinatura de produção confiável nem garantia independente de segurança.\n\nArmazenamento local\nConfigurações, emojis recentes, dicionários e uma fonte opcional ficam no armazenamento privado. Sugestões da área de transferência vêm desativadas. Não há histórico de digitação. O aplicativo que recebe o texto tem sua própria política de privacidade. Trechos fixados e preferências do teclado por app também ficam lá."</string>
     <string name="emoji_panel">Painel</string>
     <string name="recognizer_setup">"Selecione um reconhecedor de fala padrão nas configurações de entrada de voz do Android e toque novamente no microfone."</string>
     <string name="swipe_typing">"Digitação por deslize"</string>
@@ -233,4 +233,20 @@
     <string name="replacements">"Substituições de texto"</string>
     <string name="replacements_hint">"Uma por linha: atalho=texto"</string>
     <string name="sound_volume">"Volume do som"</string>
+    <string name="number_row">"Linha de números"</string>
+    <string name="number_row_app">"Linha de números neste app"</string>
+    <string name="auto_caps_app">"Maiúsculas automáticas neste app"</string>
+    <string name="autocomplete">"Completar palavras"</string>
+    <string name="clipboard">"Área de transferência"</string>
+    <string name="pin">"Fixar"</string>
+    <string name="pinned_hint">"Segure um item fixado para removê-lo"</string>
+    <string name="clear_sensitive">"Limpar cópias sensíveis após 1 minuto"</string>
+    <string name="haptic_strength">"Intensidade da vibração"</string>
+    <string name="sound_profile">"Estilo de som"</string>
+    <string name="strength_light">"Leve"</string>
+    <string name="strength_medium">"Média"</string>
+    <string name="strength_strong">"Forte"</string>
+    <string name="sound_pop">"Pop"</string>
+    <string name="sound_click">"Clique"</string>
+    <string name="sound_wood">"Madeira"</string>
 </resources>
