@@ -56,10 +56,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
     search = find;
     category = Math.max(0, Math.min(8, settings.number("emoji_category", 1)));
     setOrientation(VERTICAL);
-    dark =
-        settings.text("theme", "system").equals("dark")
-            || (settings.text("theme", "system").equals("system")
-                && (getResources().getConfiguration().uiMode & 48) == 32);
+    dark = settings.dark();
     ink = dark ? 0xfffafafa : 0xff575c65;
     setPadding(dp(8), dp(8), dp(8), dp(8));
     setWillNotDraw(false);
@@ -149,7 +146,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
     canvas.save();
     canvas.scale(scale, scale);
     KeyboardProofView.drawSurface(canvas, 0, getHeight() / scale,
-        dark ? 0xcf333333 : 0xdde3e3e5, dark, false);
+        settings.boardColor(true), dark, false);
     canvas.restore();
   }
 

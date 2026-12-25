@@ -445,6 +445,7 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.text));
     toggle(getString(R.string.auto_caps), "auto_caps", true);
     toggle(getString(R.string.double_space), "double_space", true);
+    toggle(getString(R.string.swipe_typing), "swipe", true);
     section(getString(R.string.keys));
     toggle(getString(R.string.key_preview), "key_preview", true);
     note(
@@ -532,8 +533,9 @@ public final class SettingsActivity extends Activity {
     choice(
         getString(R.string.theme),
         "theme",
-        new String[] {getString(R.string.light), getString(R.string.dark), getString(R.string.follow_system)},
-        new String[] {"light", "dark", "system"},
+        new String[] {getString(R.string.light), getString(R.string.dark), getString(R.string.follow_system),
+          getString(R.string.theme_oled), getString(R.string.theme_glass), getString(R.string.theme_material)},
+        KeyboardSettings.THEMES,
         "system",
         false);
     section(getString(R.string.feedback));

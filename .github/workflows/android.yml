@@ -1,7 +1,7 @@
 name: Android quality checks
 on:
   push:
-    branches: [main]
+    branches: [main, idroid]
   pull_request:
   workflow_dispatch:
 permissions:

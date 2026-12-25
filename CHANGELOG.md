@@ -1,5 +1,12 @@
 # Changelog
 
+## iDroid additions
+
+- Renamed to iDroid Keyboard.
+- OLED black, Glass and Material You themes; hold 123 or ABC to change theme.
+- Extra long-press symbols for English letters, currency and dash keys.
+- Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
+
 ## 0.8.4-preview — 2026-12-16
 
 - Refine the keyboard's rounded corners, colours and translucency.

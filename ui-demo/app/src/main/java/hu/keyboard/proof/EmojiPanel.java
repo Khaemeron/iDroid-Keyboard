@@ -77,10 +77,7 @@ public final class EmojiPanel {
     @Override
     public void onCreate(android.os.Bundle state) {
       super.onCreate(state);
-      boolean dark =
-          settings.text("theme", "system").equals("dark")
-              || (settings.text("theme", "system").equals("system")
-                  && (context.getResources().getConfiguration().uiMode & 48) == 32);
+      boolean dark = settings.dark();
       ink = dark ? 0xffe5e6eb : 0xff575c65;
       bg = dark ? 0xff292b32 : 0xffe2e3e8;
       raised = dark ? 0xff3a3d45 : 0xffeff0f4;

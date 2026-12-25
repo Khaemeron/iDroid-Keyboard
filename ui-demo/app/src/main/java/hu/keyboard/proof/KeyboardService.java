@@ -33,6 +33,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private final ClipboardOffer clipboardOffer = new ClipboardOffer();
   private boolean inputViewActive;
   private long lastSpace;
+  // The last swiped word: the next letter adds a space after it, Backspace removes it whole.
+  private String swiped;
   private static final long DOUBLE_SPACE_MS = 700;
   private final ClipboardManager.OnPrimaryClipChangedListener clipListener = this::clipChanged;
   private Dictation dictation;
@@ -199,6 +201,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     super.onStartInput(info, restarting);
     endDictation();
     query = "";
+    swiped = null;
     searching = false;
     popupVisible = false;
     sensitive = isSensitive(info);
@@ -412,8 +415,38 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       text(value);
       return;
     }
+    if (swiped != null) {
+      InputConnection ic = getCurrentInputConnection();
+      if (ic != null && value.codePoints().allMatch(Character::isLetterOrDigit) && endsWithSwiped(ic)) {
+        composition.finish();
+        ic.commitText(" ", 1);
+      }
+      swiped = null;
+    }
     if (value.equals(" ") && doubleSpacePeriod()) return;
     composition.type(value, x, y);
+  }
+
+  private boolean endsWithSwiped(InputConnection ic) {
+    CharSequence before = ic.getTextBeforeCursor(swiped.length(), 0);
+    return before != null && swiped.contentEquals(before);
+  }
+
+  @Override
+  public void swipe(String word) {
+    endDictation();
+    InputConnection ic = getCurrentInputConnection();
+    if (searching || sensitive || ic == null) return;
+    if (composition.composing()) composition.type(" ", 0, 0);
+    else {
+      CharSequence before = ic.getTextBeforeCursor(1, 0);
+      if (before != null && before.length() == 1 && !Character.isWhitespace(before.charAt(0))
+          && "([{\"'\u201c\u201e\u00ab-/@#".indexOf(before.charAt(0)) < 0) ic.commitText(" ", 1);
+    }
+    composition.finish();
+    ic.commitText(word, 1);
+    swiped = word;
+    lastSpace = 0;
   }
 
   /** iOS shortcut: a quick second space after a word becomes ". ". */
@@ -509,9 +542,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (root == null) return;
     root.removeAllViews();
     if (searching) {
-      boolean dark = settings.text("theme", "system").equals("dark")
-          || (settings.text("theme", "system").equals("system")
-          && (getResources().getConfiguration().uiMode & 48) == 32);
+      boolean dark = settings.dark();
       int ink = dark ? Color.WHITE : Color.BLACK;
       LinearLayout panel = new LinearLayout(this);
       panel.setOrientation(LinearLayout.VERTICAL);
@@ -618,6 +649,15 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       composition.finish();
       ic.commitText("", 1);
       return;
+    }
+    if (swiped != null) {
+      boolean whole = endsWithSwiped(ic);
+      int length = swiped.length();
+      swiped = null;
+      if (whole) {
+        ic.deleteSurroundingText(length, 0);
+        return;
+      }
     }
     if (!sensitive && composition.delete()) return;
     if (sensitive) {

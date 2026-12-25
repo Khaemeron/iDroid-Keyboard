@@ -75,7 +75,7 @@ final class Languages {
               "en-US",
               List.of("QWERTY", "QWERTZ", "AZERTY"),
               null,
-              "A ÀÁÂÄÆÃÅĀ|E ÈÉÊËĒĖĘ|I ÎÏÍĪĮÌ|O ÔÖÒÓŒØŌÕ|U ÛÜÙÚŪ|C ÇĆČ|N ÑŃ|S ßŚŠ|Y ŸÝ|Z ŽŹŻ"),
+              "A ÀÁÂÄÆÃÅĀ@|E ÈÉÊËĒĖĘ€£|I ÎÏÍĪĮÌ∞|O ÔÖÒÓŒØŌÕ°|U ÛÜÙÚŪμ|C ÇĆČ©¢|N ÑŃ≠≈|S ßŚŠ$§∑|Y ŸÝ|Z ŽŹŻ"),
           new Language(
               "hu",
               "Magyar",

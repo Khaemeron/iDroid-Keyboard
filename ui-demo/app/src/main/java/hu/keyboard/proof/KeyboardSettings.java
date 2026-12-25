@@ -28,6 +28,60 @@ public final class KeyboardSettings {
     return prefs.getString(key, fallback);
   }
 
+  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material"};
+
+  /** Whether the chosen theme draws light ink on a dark board. */
+  boolean dark() {
+    String theme = text("theme", "system");
+    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")) return true;
+    if (theme.equals("light")) return false;
+    return (context.getResources().getConfiguration().uiMode
+            & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+        == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+  }
+
+  /** The board behind the keys; more transparent while the system blurs what is behind it. */
+  int boardColor(boolean blurred) {
+    switch (text("theme", "system")) {
+      case "oled":
+        return 0xff000000;
+      case "glass":
+        return blurred ? 0x73141418 : 0xe6202024;
+      case "material":
+        return context.getColor(
+            dark() ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_100);
+      default:
+        if (dark()) return blurred ? 0xcf333333 : 0xfc2c2c2c;
+        return blurred ? 0xa6e3e3e5 : 0xf2e3e3e5;
+    }
+  }
+
+  /** A theme's own key cap colour, or 0 to keep the standard light and dark caps. */
+  int keyColor(boolean down) {
+    switch (text("theme", "system")) {
+      case "oled":
+        return down ? 0xff3a3a3e : 0xff18181a;
+      case "glass":
+        return down ? 0x66ffffff : 0x30ffffff;
+      case "material":
+        if (dark())
+          return context.getColor(
+              down ? android.R.color.system_neutral1_500 : android.R.color.system_neutral1_700);
+        return context.getColor(
+            down ? android.R.color.system_neutral1_200 : android.R.color.system_neutral1_10);
+      default:
+        return 0;
+    }
+  }
+
+  /** Moves to the next theme and returns its name. */
+  String nextTheme() {
+    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "system"));
+    String next = THEMES[(i + 1) % THEMES.length];
+    prefs.edit().putString("theme", next).apply();
+    return next;
+  }
+
   /** The active typing language; the phone's language on first use when supported. */
   public String language() {
     String code = text("language", null);

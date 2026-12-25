@@ -50,6 +50,9 @@ public final class KeyboardProofView extends View {
       delete();
     }
 
+    /** A word traced across the letter keys. */
+    default void swipe(String word) {}
+
     /** A suggestion strip slot was tapped; null pastes the offered clipboard text. */
     default void pick(String value) {}
 
@@ -150,6 +153,10 @@ public final class KeyboardProofView extends View {
   }
 
   private float spaceX, touchX, touchY;
+  // Swipe typing: the path of the finger since it landed on a letter.
+  private boolean swipeCandidate, swiping;
+  private final List<float[]> trace = new ArrayList<>();
+  private static final float SWIPE_START = 190, KEY_WIDTH = 99.9f;
   private int activePointer = -1;
 
   public void setOutput(Output value) {
@@ -171,6 +178,7 @@ public final class KeyboardProofView extends View {
     primaryEnter = primary;
     emojiDown = false;
     handler.removeCallbacksAndMessages(null);
+    endSwipe();
     pressed = null;
     popupKey = null;
     input.setLength(0);
@@ -316,12 +324,7 @@ public final class KeyboardProofView extends View {
   }
 
   private boolean isDark() {
-    String theme = settings.text("theme", "system");
-    return theme.equals("dark")
-        || (theme.equals("system")
-            && (getResources().getConfiguration().uiMode
-                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+    return settings.dark();
   }
 
   private String layoutKey = "";
@@ -333,6 +336,17 @@ public final class KeyboardProofView extends View {
           "QWERTZ", Map.of(),
           "QWERTY", Map.of("Z", "Y", "Y", "Z"),
           "AZERTY", Map.of("Q", "A", "W", "Z", "Z", "Y", "A", "Q", "Y", "W", "M", "'"));
+
+  private static final Map<String, String> SYMBOLS =
+      Map.of("-", "–—•·±÷×≠≤≥", "$", "€£¥₩₹₽₿¢₱", "€", "$£¥₩₹₽₿¢₱");
+
+  private static List<String> symbolLabels(Key key, String variants) {
+    List<String> labels = new ArrayList<>();
+    labels.add(key.label);
+    variants.codePoints().forEach(cp -> labels.add(new String(Character.toChars(cp))));
+    if (key.rect.centerX() >= W / 2) Collections.reverse(labels);
+    return labels;
+  }
 
   /** Applies the active language to the generated base rows and builds accent choices. */
   private void ensureLayout() {
@@ -379,6 +393,11 @@ public final class KeyboardProofView extends View {
       String variants = accents.get(k.label);
       if (variants != null) languagePopups.put(k.label, new Popup(k, language.popupLabels(k.label, k.rect.centerX() < W / 2)));
     }
+    for (String state : List.of("numbers", "symbols"))
+      for (Key k : states.get(state)) {
+        String variants = SYMBOLS.get(k.label);
+        if (variants != null) languagePopups.put(k.label, new Popup(k, symbolLabels(k, variants)));
+      }
   }
 
   private List<Key> keys(String name) {
@@ -403,12 +422,12 @@ public final class KeyboardProofView extends View {
     if (drawingBoard && isDark()) {
       if (color == Color.BLACK) color = Color.WHITE;
       else if (color == Color.WHITE) color = 0xe0444548;
-      else if (color == BOARD) color = blurred ? 0xcf333333 : 0xfc2c2c2c;
+      else if (color == BOARD) color = settings.boardColor(blurred);
       else if (color == Color.rgb(183, 184, 190)) color = 0x665a5b5e;
       else if (color == Color.rgb(230, 231, 235)) color = 0xa088898c;
       else if (color == Color.rgb(211, 212, 218)) color = 0x716b6c6f;
       else if (color == Color.rgb(230, 230, 234)) color = 0x9278797c;
-    } else if (drawingBoard && color == BOARD) color = blurred ? 0xa6e3e3e5 : 0xf2e3e3e5;
+    } else if (drawingBoard && color == BOARD) color = settings.boardColor(blurred);
     paint.setColor(color);
     paint.setStyle(Paint.Style.FILL);
     paint.setTextAlign(Paint.Align.LEFT);
@@ -531,9 +550,11 @@ public final class KeyboardProofView extends View {
           dark
               ? (down ? 0x55ffffff : 0x2affffff)
               : (down ? 0xe6d9d9dc : blurred ? 0xc8ffffff : 0xf0ffffff);
+      if (settings.keyColor(down) != 0) keyColor = settings.keyColor(down);
       boolean blue = blueEnter(k);
       if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
       fill(keyColor);
+      paint.setColor(keyColor);
       c.drawRoundRect(k.rect, 26, 26, paint);
       if (down && !blue) {
         paint.setStyle(Paint.Style.STROKE);
@@ -557,6 +578,7 @@ public final class KeyboardProofView extends View {
       c.restore();
     } else if (settings.enabled("emoji", true)) drawEmoji(c);
     if (!privateEditor && !emojiSearch) drawMicrophone(c);
+    drawTrace(c);
     if (pressed != null && popupKey == null) drawKeyPreview(c, pressed, dark);
   }
 
@@ -822,7 +844,8 @@ public final class KeyboardProofView extends View {
     c.translate(127.5f, 2436);
     fill(Color.BLACK);
     c.drawCircle(0, 0, 39, paint);
-    fill(isDark() ? 0xff2c2c2c : 0xffeeeeef);
+    fill(Color.TRANSPARENT);
+    paint.setColor(settings.boardColor(false) | 0xff000000);
     c.drawOval(new RectF(-15, -15.5f, -6, -4.5f), paint);
     c.drawOval(new RectF(6, -15.5f, 15, -4.5f), paint);
     Path mouth = new Path();
@@ -1052,6 +1075,43 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
+  private boolean swipeAllowed() {
+    return imeMode && !privateEditor && !emojiSearch && !addressKeys && page.equals("letters")
+        && settings.enabled("swipe", true);
+  }
+
+  private void endSwipe() {
+    swiping = false;
+    swipeCandidate = false;
+    trace.clear();
+  }
+
+  private void finishSwipe() {
+    Map<Integer, float[]> centers = new HashMap<>();
+    for (Key k : keys("letters"))
+      if (k.label.length() == 1 && Character.isLetter(k.label.charAt(0)))
+        centers.put((int) Character.toLowerCase(k.label.charAt(0)),
+            new float[] {k.rect.centerX(), k.rect.centerY()});
+    SwipeDecoder decoder = SwipeDecoder.get(getContext(), settings.language());
+    String word = decoder == null ? null : decoder.decode(trace, centers, KEY_WIDTH);
+    endSwipe();
+    if (word == null) return;
+    if (caps) word = word.toUpperCase(locale());
+    else if (upper) word = word.substring(0, 1).toUpperCase(locale()) + word.substring(1);
+    if (!caps) upper = false;
+    output.swipe(word);
+  }
+
+  private void drawTrace(Canvas c) {
+    if (!swiping || trace.size() < 2) return;
+    Path path = new Path();
+    path.moveTo(trace.get(0)[0], trace.get(0)[1]);
+    for (float[] point : trace) path.lineTo(point[0], point[1]);
+    stroke(14);
+    paint.setColor(0xb30a84ff);
+    c.drawPath(path, paint);
+  }
+
   @Override
   public boolean onTouchEvent(MotionEvent e) {
     int action = e.getActionMasked(), index = e.getActionIndex();
@@ -1062,7 +1122,8 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
       if (popupKey != null) return true;
       handler.removeCallbacksAndMessages(null);
-      if (pressed != null && !longPressed) commit(pressed);
+      if (swiping) finishSwipe();
+      else if (pressed != null && !longPressed) commit(pressed);
       if (emojiDown) {
         emojiDown = false;
         output.emoji();
@@ -1157,6 +1218,12 @@ public final class KeyboardProofView extends View {
       longPressed = false;
       spaceX = x;
       slidingText = pressed != null && pressed.label.length() == 1;
+      endSwipe();
+      swipeCandidate = slidingText && swipeAllowed() && Character.isLetter(pressed.label.charAt(0));
+      if (swipeCandidate) {
+        trace.add(new float[] {x, y});
+        SwipeDecoder.get(getContext(), settings.language()); // start loading in the background
+      }
       if (pressed != null) {
         if (settings.enabled("haptic", true))
           performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -1176,7 +1243,20 @@ public final class KeyboardProofView extends View {
                 }
               },
               Math.max(450, settings.number("long_press", 360)));
-        else scheduleAccent(pressed);
+        else if (imeMode && (pressed.label.equals("123") || pressed.label.equals("ABC"))) {
+          Key held = pressed;
+          handler.postDelayed(
+              () -> {
+                if (pressed == held && !longPressed) {
+                  longPressed = true;
+                  performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                  String name = settings.nextTheme();
+                  Toast.makeText(getContext(), getContext().getString(R.string.theme) + ": " + name,
+                      Toast.LENGTH_SHORT).show();
+                }
+              },
+              600);
+        } else scheduleAccent(pressed);
         invalidate();
       }
       return true;
@@ -1188,6 +1268,21 @@ public final class KeyboardProofView extends View {
           invalidate();
         }
         return true;
+      }
+      if (swipeCandidate && popupKey == null) {
+        for (int h = 0; h < e.getHistorySize(); h++)
+          trace.add(new float[] {e.getHistoricalX(index, h) / scale,
+              (e.getHistoricalY(index, h) / scale - shiftY - H * (1 - boardHeight)) / boardHeight});
+        trace.add(new float[] {x, y});
+        if (!swiping && Math.hypot(x - trace.get(0)[0], y - trace.get(0)[1]) > SWIPE_START) {
+          swiping = true;
+          handler.removeCallbacksAndMessages(null);
+          pressed = null;
+        }
+        if (swiping) {
+          invalidate();
+          return true;
+        }
       }
       if (popupKey != null) {
         updatePopupSelection(x);
@@ -1244,6 +1339,13 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
+      if (swiping) {
+        finishSwipe();
+        activePointer = -1;
+        invalidate();
+        return true;
+      }
+      swipeCandidate = false;
       if (popupKey != null) {
         Popup popup = popups().get(popupKey);
         String value = popup.cells.get(popupSelection).label;
@@ -1263,6 +1365,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
+      endSwipe();
       emojiDown = false;
       stripSlot = -1;
       pressed = null;
