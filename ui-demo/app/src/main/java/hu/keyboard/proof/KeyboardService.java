@@ -293,6 +293,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             now.equals("off") ? "right" : now.equals("right") ? "left" : "off").apply();
         showLetters(true);
       });
+      panel.add(mark(getString(R.string.split_keyboard), settings.enabled("split", false)), () -> {
+        settings.prefs.edit().putBoolean("split", !settings.enabled("split", false)).apply();
+        showLetters(true);
+      });
       panel.add("\u25c0", () -> cursor(-1));
       panel.add("\u25b6", () -> cursor(1));
       panel.add(getString(R.string.settings), () -> startActivity(
@@ -581,7 +585,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     android.graphics.drawable.GradientDrawable shape =
         new android.graphics.drawable.GradientDrawable();
     shape.setColor(Color.TRANSPARENT);
-    shape.setCornerRadius(settings.landscape() ? dp(8) : width() * 96f / 1179f);
+    shape.setCornerRadius(settings.landscape() ? dp(settings.enabled("split", false) ? 24 : 4) : width() * 96f / 1179f);
     window.setBackgroundDrawable(shape);
     float density = getResources().getDisplayMetrics().density;
     boolean glass = settings.text("theme", "system").equals("glass");
@@ -595,9 +599,14 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   }
 
   private int boardHeight() {
+    if (settings.landscape()) {
+      android.util.DisplayMetrics screen = getResources().getDisplayMetrics();
+      return Math.round(Math.min(screen.widthPixels * 0.22f * settings.number("height", 100) / 100f,
+          screen.heightPixels * 0.52f));
+    }
     int wanted = Math.round(width() * 906f / 1179f * settings.number("height", 100) / 100f);
     return Math.min(wanted,
-        Math.round(getResources().getDisplayMetrics().heightPixels * (settings.landscape() ? 0.52f : 0.44f)));
+        Math.round(getResources().getDisplayMetrics().heightPixels * 0.44f));
   }
 
   @Override

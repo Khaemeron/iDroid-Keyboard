@@ -264,4 +264,5 @@
     <string name="sound_pop">"Pop"</string>
     <string name="sound_click">"Click"</string>
     <string name="sound_wood">"Wood"</string>
+    <string name="split_keyboard">"Split keyboard"</string>
 </resources>

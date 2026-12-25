@@ -249,4 +249,5 @@
     <string name="sound_pop">"Plopp"</string>
     <string name="sound_click">"Klick"</string>
     <string name="sound_wood">"Holz"</string>
+    <string name="split_keyboard">"Geteilte Tastatur"</string>
 </resources>

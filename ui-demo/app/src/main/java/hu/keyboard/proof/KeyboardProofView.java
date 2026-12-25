@@ -114,8 +114,51 @@ public final class KeyboardProofView extends View {
     return (stripVisible() ? strip() : 0) + numberRoom();
   }
 
+  private boolean split() {
+    return imeMode && settings.enabled("split", false);
+  }
+
+  /** Landscape and split use their own key positions. */
+  private boolean arranged() {
+    return imeMode && (settings.landscape() || split());
+  }
+
+  private String arrangedFor = "";
+  private final List<Key> arrangedKeys = new ArrayList<>();
+  private RectF emojiSlot = new RectF(), micSlot = new RectF();
+
+  private List<Key> pageKeys(String name) {
+    if (!arranged()) return keys(name);
+    ensureLayout();
+    boolean landscape = settings.landscape(), split = split();
+    String wanted = name + layoutKey + landscape + split;
+    if (wanted.equals(arrangedFor)) return arrangedKeys;
+    arrangedFor = wanted;
+    List<List<String>> rows =
+        List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    String side = "shift", mode = "123";
+    for (Key k : keys(name)) {
+      int row = k.rect.top < 1800 ? 0 : k.rect.top < 1950 ? 1 : k.rect.top < 2100 ? 2 : 3;
+      if (row == 2 && k.rect.left < 60) side = k.label;
+      else if (row == 3) {
+        if (k.label.equals("123") || k.label.equals("ABC")) mode = k.label;
+      } else if (!k.label.equals("delete")) rows.get(row).add(k.label);
+    }
+    arrangedKeys.clear();
+    boolean address = addressKeys && name.equals("letters");
+    for (Arrangement.Slot s :
+        split ? Arrangement.split(rows, side, mode, landscape, address)
+            : Arrangement.landscape(rows, side, mode, address)) {
+      RectF r = new RectF(s.left(), s.top(), s.right(), s.bottom());
+      if (s.label().equals("emoji")) emojiSlot = r;
+      else if (s.label().equals("mic")) micSlot = r;
+      else arrangedKeys.add(new Key(s.label(), r));
+    }
+    return arrangedKeys;
+  }
+
   private List<Key> visibleKeys() {
-    if (numberRoom() == 0) return keys(page);
+    if (numberRoom() == 0) return pageKeys(page);
     if (digits.isEmpty())
       for (int i = 0; i < 10; i++) {
         float left = 12 + i * 116f;
@@ -123,7 +166,7 @@ public final class KeyboardProofView extends View {
             new RectF(left, 1578, left + 101, 1694)));
       }
     List<Key> all = new ArrayList<>(digits);
-    all.addAll(keys(page));
+    all.addAll(pageKeys(page));
     return all;
   }
 
@@ -300,6 +343,7 @@ public final class KeyboardProofView extends View {
     final RectF rect;
     final List<Key> cells = new ArrayList<>();
     final int initial;
+    final List<String> own, more;
 
     /**
      * The language's own choices sit in the row next to the key; every other variant of the letter
@@ -310,6 +354,8 @@ public final class KeyboardProofView extends View {
     }
 
     Popup(Key key, List<String> labels, List<String> more) {
+      this.own = labels;
+      this.more = more;
       int perRow = 11;
       int rows = 1 + (more.size() + perRow - 1) / perRow;
       int widest = Math.max(labels.size(), Math.min(perRow, more.size()));
@@ -413,9 +459,9 @@ public final class KeyboardProofView extends View {
     c.scale(scale, scale);
     if (!imeMode) drawHost(c);
     String hand = imeMode && !emojiSearch ? settings.text("one_handed", "off") : "off";
-    widthFactor = hand.equals("off") || settings.landscape() ? 1 : ONE_HANDED;
-    offsetX = hand.equals("right") ? W * (1 - widthFactor) : 0;
-    float sx = scale * widthFactor, sy = scale * boardHeight, unit = Math.min(sx, sy * 1.3f);
+    widthFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
+    offsetX = widthFactor < 1 && hand.equals("right") ? W * (1 - widthFactor) : 0;
+    float sx = scale * widthFactor, sy = scale * boardHeight, unit = Math.min(sx, sy * (imeMode && settings.landscape() ? 1.6f : 1.3f));
     glyphX = unit / sx;
     glyphY = unit / sy;
     c.translate(0, shiftY + H * (1 - boardHeight));
@@ -428,7 +474,6 @@ public final class KeyboardProofView extends View {
     c.scale(widthFactor, 1);
     drawBoard(c);
     if (popupKey != null) {
-      Popup open = popups().get(popupKey);
       c.save();
       if (open != null) grow(c, popupShownAt, 110, open.rect.centerX(), open.rect.bottom);
       drawPopup(c);
@@ -682,10 +727,11 @@ public final class KeyboardProofView extends View {
   private void drawBackdrop(Canvas c) {
     float top = emojiSearch ? PANEL_TOP : 1652 - topRoom();
     fill(BOARD);
-    if (imeMode && settings.landscape()) {
+    if (arranged()) {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
       paint.setStyle(Paint.Style.FILL);
-      c.drawRoundRect(0, top, W, H + 60, 16, 32, paint);
+      float radius = split() ? 64 : 10;
+      c.drawRoundRect(0, top, W, H + 120, radius * glyphX, radius * glyphY, paint);
     } else drawSurface(c, top, H, paint.getColor(), isDark(), emojiSearch);
   }
 
@@ -709,7 +755,14 @@ public final class KeyboardProofView extends View {
   private void drawBoard(Canvas c) {
     boolean dark = isDark();
     if (stripVisible()) drawStrip(c, dark);
+    boolean arranged = arranged();
+    float radius = !arranged ? 26 : settings.landscape() ? 17 : 24;
+    radiusX = arranged ? radius * glyphX : radius;
+    radiusY = arranged ? radius * glyphY : radius;
+    float slide = slide();
     for (Key k : visibleKeys()) {
+      c.save();
+      c.translate(slideOffset(k.rect, slide), 0);
       boolean down = pressed == k || (popupKey != null && k.label.equals(popupKey));
       int keyColor =
           dark
@@ -720,34 +773,64 @@ public final class KeyboardProofView extends View {
       boolean eink = theme.equals("eink");
       boolean shadows = !eink && settings.enabled("shadows", true);
       boolean blue = !eink && blueEnter(k);
+      if (arranged && !split() && !eink && FUNCTION_KEYS.contains(k.label))
+        keyColor = functionColor(down, dark);
       if (shadows) drawKeyShadow(c, k.rect);
       if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
       if (blue && theme.equals("duskwolf")) keyColor = down ? 0xff14844a : 0xff17a35a;
       fill(keyColor);
       paint.setColor(keyColor);
-      c.drawRoundRect(k.rect, 26, 26, paint);
+      c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       if (settings.rimColor() != 0) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(eink ? 3 : 1.5f);
         paint.setColor(settings.rimColor());
-        c.drawRoundRect(k.rect, 26, 26, paint);
+        c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       }
       if (shadows) paint.setShadowLayer(1.5f, 0, 2.5f, dark ? 0x80000000 : 0x2e000000);
       if (down && !blue) {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(0.7f);
         paint.setColor(dark ? 0x818b8c8f : 0x99c7c7ca);
-        c.drawRoundRect(k.rect, 26, 26, paint);
+        c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       }
       if (ICON_KEYS.contains(k.label)) {
         if (k.label.equals("space")) drawSpaceLabel(c, k, dark);
         else drawKeyIcon(c, k);
       } else drawKeyLabel(c, k);
       paint.clearShadowLayer();
+      c.restore();
+    }
+    float emojiX = 127.5f, emojiY = 2436, micX = 1051, micY = 2433;
+    if (arranged) {
+      emojiX = emojiSlot.centerX();
+      emojiY = emojiSlot.centerY();
+      micX = micSlot.centerX();
+      micY = micSlot.centerY();
+      for (RectF cap : new RectF[] {emojiSlot, micSlot}) {
+        if (cap == micSlot && (privateEditor || emojiSearch)) continue;
+        c.save();
+        c.translate(slideOffset(cap, slide), 0);
+        boolean eink = settings.text("theme", "system").equals("eink");
+        if (!eink && settings.enabled("shadows", true)) drawKeyShadow(c, cap);
+        int color = !split() && !eink ? functionColor(false, dark)
+            : settings.keyColor(false) != 0 ? settings.keyColor(false)
+            : dark ? 0x2affffff : 0xf0ffffff;
+        fill(color);
+        paint.setColor(color);
+        c.drawRoundRect(cap, radiusX, radiusY, paint);
+        if (settings.rimColor() != 0) {
+          paint.setStyle(Paint.Style.STROKE);
+          paint.setStrokeWidth(eink ? 3 : 1.5f);
+          paint.setColor(settings.rimColor());
+          c.drawRoundRect(cap, radiusX, radiusY, paint);
+        }
+        c.restore();
+      }
     }
     if (imeMode && privateEditor) {
       c.save();
-      c.translate(127.5f, 2436);
+      c.translate(emojiX, emojiY);
       c.scale(glyphX, glyphY);
       stroke(4);
       c.drawCircle(0, 0, 35, paint);
@@ -755,10 +838,10 @@ public final class KeyboardProofView extends View {
       c.drawLine(-32, -12, 32, -12, paint);
       c.drawLine(-32, 12, 32, 12, paint);
       c.restore();
-    } else if (settings.enabled("emoji", true)) drawEmoji(c);
-    if (!privateEditor && !emojiSearch) drawMicrophone(c);
+    } else if (settings.enabled("emoji", true)) drawEmoji(c, emojiX, emojiY);
+    if (!privateEditor && !emojiSearch) drawMicrophone(c, micX, micY);
     drawTrace(c);
-    if (pressed != null && popupKey == null) {
+    if (pressed != null && popupKey == null && !(imeMode && settings.landscape())) {
       c.save();
       grow(c, pressShownAt, 70, pressed.rect.centerX(), pressed.rect.bottom);
       drawKeyPreview(c, pressed, dark);
@@ -766,17 +849,56 @@ public final class KeyboardProofView extends View {
     }
   }
 
+  private static final Set<String> FUNCTION_KEYS =
+      Set.of("shift", "delete", "123", "ABC", "#+=", "return");
+  private float radiusX = 26, radiusY = 26;
+
+  /** The darker tone of the non-letter keys in landscape, derived from the theme. */
+  private int functionColor(boolean down, boolean dark) {
+    int key = settings.keyColor(down);
+    if (key == 0) return dark ? (down ? 0x55ffffff : 0x14ffffff) : (down ? 0xffffffff : 0xffadb4be);
+    int board = settings.boardColor(blurred), mixed = 0;
+    for (int shift = 0; shift < 32; shift += 8)
+      mixed |= ((((key >>> shift) & 255) + ((board >>> shift) & 255)) / 2) << shift;
+    return mixed;
+  }
+
+  private static final long SPLIT_MS = 260;
+  private long splitChangedAt;
+
+  /** Remaining part of the split transition: 1 when it starts, 0 once finished. */
+  private float slide() {
+    float t = (android.os.SystemClock.uptimeMillis() - splitChangedAt) / (float) SPLIT_MS;
+    if (t >= 1 || !settings.animate()) return 0;
+    postInvalidateOnAnimation();
+    return (1 - t) * (1 - t) * (1 - t);
+  }
+
+  /** Halves start near the middle when splitting, and come in from the edges when joining. */
+  private float slideOffset(RectF key, float remaining) {
+    if (remaining == 0) return 0;
+    float side = key.centerX() < W / 2 ? 1 : -1;
+    return split() ? side * 150 * remaining : -side * 110 * remaining;
+  }
+
+  private void toggleSplit() {
+    splitChangedAt = android.os.SystemClock.uptimeMillis();
+    settings.prefs.edit().putBoolean("split", !settings.enabled("split", false)).apply();
+    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+    invalidate();
+  }
+
   private final Path capPath = new Path();
 
   /** A soft lip under a key, clipped so it never darkens a translucent cap. */
   private void drawKeyShadow(Canvas c, RectF cap) {
     capPath.rewind();
-    capPath.addRoundRect(cap, 26, 26, Path.Direction.CW);
+    capPath.addRoundRect(cap, radiusX, radiusY, Path.Direction.CW);
     c.save();
     c.clipOutPath(capPath);
     paint.setStyle(Paint.Style.FILL);
     paint.setColor(0x52000000);
-    c.drawRoundRect(cap.left, cap.top + 5, cap.right, cap.bottom + 5, 26, 26, paint);
+    c.drawRoundRect(cap.left, cap.top + 5, cap.right, cap.bottom + 5, radiusX, radiusY, paint);
     c.restore();
   }
 
@@ -827,7 +949,7 @@ public final class KeyboardProofView extends View {
 
   private void drawStrip(Canvas c, boolean dark) {
     // The strip also uses the gap above the first key row (keys start at 1728).
-    float top = 1652 - topRoom() + 4, bottom = 1712 - numberRoom(), slot = W / 3;
+    float top = 1652 - topRoom() + 4, bottom = (arranged() ? 1676 : 1712) - numberRoom(), slot = W / 3;
     String[] slots = stripSlots();
     boolean idleClip = (dictation != null || suggestions.typed().isEmpty()) && slots[1] != null && slots[0] == null;
     for (int i = 0; i < 3; i++) {
@@ -875,7 +997,7 @@ public final class KeyboardProofView extends View {
   }
 
   private int stripSlotAt(float x, float y) {
-    if (!stripVisible() || y < 1652 - topRoom() || y >= 1696 - numberRoom()) return -1;
+    if (!stripVisible() || y < 1652 - topRoom() || y >= (arranged() ? 1672 : 1696) - numberRoom()) return -1;
     String[] slots = stripSlots();
     if (dictation != null || (suggestions.typed().isEmpty() && slots[0] == null))
       return slots[1] == null ? -1 : 1;
@@ -903,7 +1025,7 @@ public final class KeyboardProofView extends View {
   /** iPhone-style callout above a pressed character key. */
   private void drawKeyPreview(Canvas c, Key k, boolean dark) {
     if (privateEditor || !settings.enabled("key_preview", true)) return;
-    if (k.rect.top < 1700) return; // the number row has no room for a preview above it
+    if (k.rect.top < 1660) return; // the number row has no room for a preview above it
     String label = k.label;
     if (ICON_KEYS.contains(k.label) || label.length() > 2 || List.of(CONTROLS).contains(label))
       return;
@@ -1055,9 +1177,9 @@ public final class KeyboardProofView extends View {
    * A grinning face drawn in code with iOS-like proportions: a firm outline, small round eyes and
    * a wide half-moon mouth whose lower part is filled, without a separate teeth arc.
    */
-  private void drawEmoji(Canvas c) {
+  private void drawEmoji(Canvas c, float x, float y) {
     c.save();
-    c.translate(127.5f, 2436);
+    c.translate(x, y);
     c.scale(glyphX, glyphY);
     fill(Color.BLACK);
     c.drawCircle(0, 0, 39, paint);
@@ -1087,18 +1209,21 @@ public final class KeyboardProofView extends View {
     c.restore();
   }
 
-  private void drawMicrophone(Canvas c) {
+  private void drawMicrophone(Canvas c, float x, float y) {
     // iOS keeps the dictation key neutral while listening (no red): the glyph fills in and sits
     // on a key-coloured disc, and the strip shows the listening status.
     boolean listening = dictation != null;
     if (listening) {
       fill(Color.WHITE);
       paint.setShadowLayer(3, 0, 1.5f, 0x40000000);
-      c.drawCircle(1051, 2433, 56, paint);
+      c.save();
+      c.scale(glyphX, glyphY, x, y);
+      c.drawCircle(x, y, 56, paint);
+      c.restore();
       paint.clearShadowLayer();
     }
-    glyphs(c, 1051, 2433);
-    c.translate(1051, 2433);
+    glyphs(c, x, y);
+    c.translate(x, y);
     if (listening) {
       fill(Color.BLACK);
       c.drawRoundRect(new RectF(-14.4f, -41.4f, 14.4f, 16.4f), 14.4f, 14.4f, paint);
@@ -1117,7 +1242,7 @@ public final class KeyboardProofView extends View {
   }
 
   private void drawPopup(Canvas c) {
-    Popup popup = popups().get(popupKey);
+    Popup popup = open;
     if (popup == null) return;
     fill(isDark() ? 0xff454545 : Color.WHITE);
     paint.setShadowLayer(14, 0, 3, 0x40000000);
@@ -1145,11 +1270,18 @@ public final class KeyboardProofView extends View {
     }
   }
 
+  private Popup open;
+  private Key popupSource;
+
   private void openPopup(String key) {
-    if (!popups().containsKey(key)) return;
+    Popup base = popups().get(key);
+    if (base == null) return;
+    popupSource = pressed;
+    open = arranged() && pressed != null && pressed.label.equals(key)
+        ? new Popup(pressed, base.own, base.more) : base;
     popupKey = key;
     popupShownAt = android.os.SystemClock.uptimeMillis();
-    popupSelection = popups().get(key).initial;
+    popupSelection = open.initial;
     longPressed = true;
     if (imeMode) output.popup(true);
     invalidate();
@@ -1181,7 +1313,8 @@ public final class KeyboardProofView extends View {
   }
 
   private Key hit(float x, float y) {
-    if (x < 0 || x > W || y < 1696 - numberRoom() || y >= 2355) return null;
+    if (x < 0 || x > W || y < (arranged() ? 1672 : 1696) - numberRoom()
+        || y >= (arranged() ? H : 2355)) return null;
     List<Key> keys = visibleKeys();
     float rowY = 0, bestY = Float.MAX_VALUE;
     for (Key key : keys) {
@@ -1223,7 +1356,7 @@ public final class KeyboardProofView extends View {
   }
 
   private void scheduleAccent(Key key) {
-    if (key != null && key.rect.top >= 1700 && popups().containsKey(key.label))
+    if (key != null && key.rect.top >= 1660 && popups().containsKey(key.label))
       handler.postDelayed(
           () -> {
             if (pressed == key && !longPressed) openPopup(key.label);
@@ -1265,7 +1398,21 @@ public final class KeyboardProofView extends View {
         imeMode ? getContext().getString(R.string.keyboard_description) : getContext().getString(R.string.preview_input_description, input));
   }
 
+  /** Autocorrection judges touches against the portrait layout, so translate them to it. */
+  private void toBaseGeometry(Key key) {
+    if (!arranged() || key == null) return;
+    for (Key base : keys(page))
+      if (base.label.equals(key.label)) {
+        float dx = (touchX - key.rect.centerX()) / key.rect.width();
+        float dy = (touchY - key.rect.centerY()) / key.rect.height();
+        touchX = base.rect.centerX() + Math.max(-.5f, Math.min(.5f, dx)) * base.rect.width();
+        touchY = base.rect.centerY() + Math.max(-.5f, Math.min(.5f, dy)) * base.rect.height();
+        return;
+      }
+  }
+
   private void commit(Key key) {
+    toBaseGeometry(key);
     switch (key.label) {
       case "shift":
         {
@@ -1312,7 +1459,7 @@ public final class KeyboardProofView extends View {
   }
 
   private boolean swipeAllowed() {
-    return imeMode && !privateEditor && !emojiSearch && !addressKeys && page.equals("letters")
+    return imeMode && !privateEditor && !emojiSearch && !addressKeys && !split() && page.equals("letters")
         && settings.enabled("swipe", true);
   }
 
@@ -1324,7 +1471,7 @@ public final class KeyboardProofView extends View {
 
   private void finishSwipe() {
     Map<Integer, float[]> centers = new HashMap<>();
-    for (Key k : keys("letters"))
+    for (Key k : pageKeys("letters"))
       if (k.label.length() == 1 && Character.isLetter(k.label.charAt(0)))
         centers.put((int) Character.toLowerCase(k.label.charAt(0)),
             new float[] {k.rect.centerX(), k.rect.centerY()});
@@ -1382,8 +1529,90 @@ public final class KeyboardProofView extends View {
     c.drawCircle(tip[0], tip[1], width / 2, paint);
   }
 
+  private static final long TOGETHER_MS = 160;
+  private static final float SPLIT_SWIPE = 110;
+  private boolean pairing, swallowing;
+  private final int[] pairIds = new int[2];
+  private final float[][] pairStart = new float[2][];
+  private final Key[] pairKeys = new Key[2];
+
+  private float boardX(float pixels) {
+    return (pixels / scale - offsetX) / widthFactor;
+  }
+
+  private float boardY(float pixels) {
+    return (pixels / scale - shiftY - H * (1 - boardHeight)) / boardHeight;
+  }
+
+  /**
+   * Two fingers that land together in the middle are held back: dragged down they toggle the split
+   * keyboard, lifted they type both keys as usual.
+   */
+  private boolean splitGesture(MotionEvent e) {
+    int action = e.getActionMasked();
+    if (swallowing) {
+      if (action == MotionEvent.ACTION_DOWN) swallowing = false;
+      else {
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
+          swallowing = false;
+        return true;
+      }
+    }
+    if (!pairing) {
+      if (action != MotionEvent.ACTION_POINTER_DOWN || e.getPointerCount() != 2) return false;
+      if (!imeMode || emojiSearch || popupKey != null || swiping || pressed == null
+          || e.getEventTime() - e.getDownTime() > TOGETHER_MS) return false;
+      int second = e.getActionIndex(), first = e.findPointerIndex(activePointer);
+      if (first < 0 || first == second) return false;
+      for (int i : new int[] {first, second}) {
+        float x = boardX(e.getX(i)), y = boardY(e.getY(i));
+        if (x < W * .2f || x > W * .8f || y < 1660) return false;
+      }
+      handler.removeCallbacksAndMessages(null);
+      pairing = true;
+      for (int i = 0; i < 2; i++) {
+        int pointer = i == 0 ? first : second;
+        pairIds[i] = e.getPointerId(pointer);
+        pairStart[i] = new float[] {boardX(e.getX(pointer)), boardY(e.getY(pointer))};
+      }
+      pairKeys[0] = pressed;
+      pairKeys[1] = hit(pairStart[1][0], pairStart[1][1]);
+      pressed = null;
+      activePointer = -1;
+      endSwipe();
+      invalidate();
+      return true;
+    }
+    if (action == MotionEvent.ACTION_MOVE) {
+      for (int i = 0; i < 2; i++) {
+        int pointer = e.findPointerIndex(pairIds[i]);
+        if (pointer < 0) return true;
+        float down = boardY(e.getY(pointer)) - pairStart[i][1];
+        if (down < SPLIT_SWIPE || Math.abs(boardX(e.getX(pointer)) - pairStart[i][0]) > down)
+          return true;
+      }
+      pairing = false;
+      swallowing = true;
+      toggleSplit();
+      return true;
+    }
+    pairing = false;
+    swallowing = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
+    if (action != MotionEvent.ACTION_CANCEL)
+      for (int i = 0; i < 2; i++)
+        if (pairKeys[i] != null) {
+          touchX = pairStart[i][0];
+          touchY = pairStart[i][1];
+          if (pairKeys[i].label.equals("delete")) erase();
+          else commit(pairKeys[i]);
+        }
+    invalidate();
+    return true;
+  }
+
   @Override
   public boolean onTouchEvent(MotionEvent e) {
+    if (splitGesture(e)) return true;
     int action = e.getActionMasked(), index = e.getActionIndex();
     if (action == MotionEvent.ACTION_MOVE) {
       index = e.findPointerIndex(activePointer);
@@ -1451,16 +1680,20 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
-      if (y >= 2370) {
-        if (x > 970 && imeMode) {
+      boolean arranged = arranged();
+      if (arranged) visibleKeys(); // makes sure the utility key positions are current
+      boolean micKey = arranged ? micSlot.contains(x, y) : y >= 2370 && x > 970;
+      boolean emojiKey = arranged ? emojiSlot.contains(x, y) : y >= 2370 && x < 220;
+      if (arranged ? micKey || emojiKey : y >= 2370) {
+        if (micKey && imeMode) {
           if (!privateEditor && !emojiSearch) output.dictate();
         }
-        else if (x > 970)
+        else if (micKey)
           Toast.makeText(
                   getContext(), getContext().getString(R.string.preview_no_dictation), Toast.LENGTH_SHORT)
               .show();
-        else if (x < 220 && imeMode && privateEditor) output.keyboardPicker();
-        else if (x < 220 && settings.enabled("emoji", true) && !privateEditor) {
+        else if (emojiKey && imeMode && privateEditor) output.keyboardPicker();
+        else if (emojiKey && settings.enabled("emoji", true) && !privateEditor) {
           if (imeMode) {
             // Open emoji on release; a hold lists the other keyboards instead. The choice is made
             // at release from the touch's own timestamps, so a busy main thread that delivers the
@@ -1634,8 +1867,9 @@ public final class KeyboardProofView extends View {
       }
       swipeCandidate = false;
       if (popupKey != null) {
-        Popup popup = popups().get(popupKey);
+        Popup popup = open;
         String value = popup.cells.get(popupSelection).label;
+        toBaseGeometry(popupSource);
         emit(upper ? value : value.toLowerCase(locale()));
         popupKey = null;
         if (imeMode) output.popup(false);
@@ -1666,7 +1900,7 @@ public final class KeyboardProofView extends View {
   }
 
   private void updatePopupSelection(float x, float y) {
-    Popup popup = popups().get(popupKey);
+    Popup popup = open;
     // The finger rests below the popup, so the nearest row is chosen first, then the nearest cell.
     float lowest = popup.cells.get(0).rect.top, row = 0;
     if (y < lowest) {

@@ -449,6 +449,7 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
     toggle(getString(R.string.number_row), "number_row", false);
+    toggle(getString(R.string.split_keyboard), "split", false);
     toggle(getString(R.string.autocomplete), "autocomplete", true);
     toggle(getString(R.string.clear_sensitive), "clear_sensitive", true);
     toggle(getString(R.string.auto_replace), "auto_replace", true);

@@ -11,6 +11,8 @@
   emoji animations, Backspace swipe with Undo, text replacements and key sound volume.
 - Word completion, number row, per-app number row and auto-caps, pinned clipboard items, clearing of
   sensitive copies, vibration strength, sound styles, and no repeat of a correction you undid.
+- A full-width landscape layout and a split keyboard, toggled by dragging two fingers down the
+  middle, from Tools or from Settings.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

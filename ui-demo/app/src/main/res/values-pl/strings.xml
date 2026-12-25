@@ -249,4 +249,5 @@
     <string name="sound_pop">"Pyknięcie"</string>
     <string name="sound_click">"Klik"</string>
     <string name="sound_wood">"Drewno"</string>
+    <string name="split_keyboard">"Klawiatura dzielona"</string>
 </resources>

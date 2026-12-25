@@ -249,4 +249,5 @@
     <string name="sound_pop">"Pukkanás"</string>
     <string name="sound_click">"Kattanás"</string>
     <string name="sound_wood">"Fa"</string>
+    <string name="split_keyboard">"Osztott billentyűzet"</string>
 </resources>

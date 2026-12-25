@@ -249,4 +249,5 @@
     <string name="sound_pop">"Pop"</string>
     <string name="sound_click">"Clic"</string>
     <string name="sound_wood">"Madera"</string>
+    <string name="split_keyboard">"Teclado dividido"</string>
 </resources>
