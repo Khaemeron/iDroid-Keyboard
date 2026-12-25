@@ -250,4 +250,10 @@
     <string name="sound_click">"Klik"</string>
     <string name="sound_wood">"Hout"</string>
     <string name="split_keyboard">"Gesplitst toetsenbord"</string>
+    <string name="next_word">"Volgende woord voorstellen"</string>
+    <string name="strong_correct">"Sterkere autocorrectie"</string>
+    <string name="symbol_hold">"Symbolen door letters vast te houden"</string>
+    <string name="high_refresh">"Hoge verversingssnelheid"</string>
+    <string name="my_words">"Mijn woorden"</string>
+    <string name="my_words_hint">"Eén woord per regel; nooit gecorrigeerd"</string>
 </resources>

@@ -47,13 +47,18 @@ final class KeySounds {
   }
 
   private static short[] samples(String profile) {
-    int length = RATE * (profile.equals("pop") ? 40 : 18) / 1000;
+    int length = RATE * (profile.equals("snap") ? 70 : profile.equals("pop") ? 40 : 18) / 1000;
     short[] data = new short[length];
     java.util.Random noise = new java.util.Random(7);
     double phase = 0;
     for (int i = 0; i < length; i++) {
       double t = i / (double) length, value;
-      if (profile.equals("click")) value = (noise.nextDouble() * 2 - 1) * Math.exp(-9 * t);
+      if (profile.equals("snap")) {
+        phase += 2 * Math.PI * (210 - 90 * t) / RATE;
+        value = .65 * Math.sin(phase) * Math.exp(-6 * t)
+            + .6 * (noise.nextDouble() * 2 - 1) * Math.exp(-45 * t);
+        value = Math.max(-1, Math.min(1, value));
+      } else if (profile.equals("click")) value = (noise.nextDouble() * 2 - 1) * Math.exp(-9 * t);
       else {
         double hz = profile.equals("pop") ? 620 - 320 * t : 1150;
         phase += 2 * Math.PI * hz / RATE;

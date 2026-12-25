@@ -100,10 +100,16 @@ final class SwipeDecoder {
 
   /** The best word for the traced points, or null. Points and key centers share one unit. */
   String decode(List<float[]> points, Map<Integer, float[]> keys, float keyWidth) {
-    if (points.size() < 2) return null;
+    List<String> best = decode(points, keys, keyWidth, 1);
+    return best.isEmpty() ? null : best.get(0);
+  }
+
+  /** Up to {@code limit} words for the traced points, best first. */
+  List<String> decode(List<float[]> points, Map<Integer, float[]> keys, float keyWidth, int limit) {
+    if (points.size() < 2) return new ArrayList<>();
     float[][] trace = resample(points);
-    String best = null;
-    double bestScore = Double.MAX_VALUE;
+    List<String> best = new ArrayList<>();
+    List<Double> scores = new ArrayList<>();
     List<float[]> path = new ArrayList<>();
     for (int i = 0; i < words.size(); i++) {
       int[] word = letters.get(i);
@@ -123,9 +129,14 @@ final class SwipeDecoder {
       float sum = 0;
       for (int k = 0; k < N; k++) sum += distance(trace[k], ideal[k]);
       double score = sum / N / keyWidth + 0.05 * Math.log(i + 1);
-      if (score < bestScore) {
-        bestScore = score;
-        best = words.get(i);
+      if (best.size() == limit && score >= scores.get(limit - 1)) continue;
+      int at = 0;
+      while (at < scores.size() && scores.get(at) <= score) at++;
+      scores.add(at, score);
+      best.add(at, words.get(i));
+      if (best.size() > limit) {
+        best.remove(limit);
+        scores.remove(limit);
       }
     }
     return best;

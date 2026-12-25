@@ -120,8 +120,13 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     composition.setCompleter(
         prefix -> {
           if (prefix.length() < 2 || !settings.enabled("autocomplete", true)) return java.util.List.of();
+          java.util.List<String> found = new java.util.ArrayList<>();
+          for (String word : myWords())
+            if (word.length() > prefix.length()
+                && word.regionMatches(true, 0, prefix, 0, prefix.length())) found.add(word);
           SwipeDecoder words = SwipeDecoder.get(this, settings.language());
-          return words == null ? java.util.List.of() : words.complete(prefix, 2);
+          if (words != null) found.addAll(words.complete(prefix, 2));
+          return found;
         });
     composition.setListener(
         value -> {
@@ -229,10 +234,38 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     clipChanged();
   }
 
+  /** Asks for the panel's fastest refresh rate while the keyboard is up; the system may refuse. */
+  private void requestHighRefresh() {
+    if (getWindow() == null || getWindow().getWindow() == null) return;
+    Window window = getWindow().getWindow();
+    android.hardware.display.DisplayManager displays =
+        getSystemService(android.hardware.display.DisplayManager.class);
+    android.view.Display display =
+        displays == null ? null : displays.getDisplay(android.view.Display.DEFAULT_DISPLAY);
+    if (display == null) return;
+    android.view.Display.Mode now = display.getMode(), best = now;
+    for (android.view.Display.Mode mode : display.getSupportedModes())
+      if (mode.getPhysicalWidth() == now.getPhysicalWidth()
+          && mode.getPhysicalHeight() == now.getPhysicalHeight()
+          && mode.getRefreshRate() > best.getRefreshRate()) best = mode;
+    boolean wanted = settings.enabled("high_refresh", true);
+    WindowManager.LayoutParams attrs = window.getAttributes();
+    attrs.preferredDisplayModeId = wanted ? best.getModeId() : 0;
+    attrs.preferredRefreshRate = wanted ? best.getRefreshRate() : 0;
+    window.setAttributes(attrs);
+    if (android.os.Build.VERSION.SDK_INT >= 35 && root != null)
+      root.setRequestedFrameRate(wanted ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+          : View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT);
+    if (android.os.Build.VERSION.SDK_INT >= 35 && keyboard != null)
+      keyboard.setRequestedFrameRate(wanted ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+          : View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT);
+  }
+
   @Override
   public void onWindowShown() {
     super.onWindowShown();
     hideSystemImeBar();
+    requestHighRefresh();
   }
 
   /**
@@ -475,6 +508,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   /** Whether words are composed for the strip; autocorrection is a separate opt-in on top. */
   private boolean correctionAllowed(EditorInfo info) {
     composition.setAutocorrect(settings.enabled("autocorrect", true));
+    composition.setStrong(settings.enabled("strong_correct", true));
+    java.util.Set<String> mine = new java.util.HashSet<>();
+    for (String word : myWords()) mine.add(word.toLowerCase(java.util.Locale.ROOT));
+    composition.setPersonal(mine);
     if (info == null
         || searching
         || isSensitive(info)
@@ -493,6 +530,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
     super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
     if (composition != null) composition.selectionChanged(newStart, newEnd, candidatesEnd);
+    if (composition != null) updatePredictions(newStart == newEnd);
     updateShift();
     refreshStrip();
   }
@@ -521,6 +559,78 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private boolean endsWithSwiped(InputConnection ic) {
     CharSequence before = ic.getTextBeforeCursor(swiped.length(), 0);
     return before != null && swiped.contentEquals(before);
+  }
+
+  private java.util.List<String> myWords() {
+    java.util.List<String> words = new java.util.ArrayList<>();
+    for (String line : settings.text("my_words", "").split("\n"))
+      if (!line.isBlank()) words.add(line.trim());
+    return words;
+  }
+
+  private java.util.List<String> swipeOthers = java.util.List.of();
+  private String predictedFor;
+
+  /** Fills the empty strip: other readings of a swipe, else likely next words. */
+  private void updatePredictions(boolean cursorOnly) {
+    if (keyboard == null) return;
+    InputConnection ic = getCurrentInputConnection();
+    EditorInfo info = getCurrentInputEditorInfo();
+    CharSequence before = null;
+    if (cursorOnly && ic != null && !composition.composing() && stripEnabled()
+        && settings.enabled("predictions", true) && correctionAllowed(info))
+      before = ic.getTextBeforeCursor(64, 0);
+    String text = before == null ? "" : before.toString();
+    if (swiped != null && !text.isEmpty() && text.endsWith(swiped) && !swipeOthers.isEmpty()) {
+      predictedFor = null;
+      keyboard.setPredictions(swipeOthers);
+      refreshStrip();
+      return;
+    }
+    if (text.length() < 2 || text.charAt(text.length() - 1) != ' '
+        || !Character.isLetter(text.charAt(text.length() - 2))) {
+      predictedFor = null;
+      keyboard.setPredictions(java.util.List.of());
+      return;
+    }
+    if (text.equals(predictedFor)) return;
+    predictedFor = text;
+    keyboard.setPredictions(java.util.List.of());
+    int end = text.length() - 1, start = end;
+    while (start > 0 && (Character.isLetter(text.charAt(start - 1)) || text.charAt(start - 1) == '\''))
+      start--;
+    correction.request(settings.language(), settings.layout(), keyboard.correctionLayout(), "",
+        text.substring(start, end), new int[0], new int[0], result -> {
+          if (keyboard == null || !text.equals(predictedFor)) return;
+          java.util.List<String> words = new java.util.ArrayList<>();
+          for (CompositionSession.Candidate c : result.candidates())
+            if (c.known() && words.size() < 3 && !words.contains(c.text())) words.add(c.text());
+          keyboard.setPredictions(words);
+          refreshStrip();
+        });
+  }
+
+  @Override
+  public void predict(String word) {
+    endDictation();
+    InputConnection ic = getCurrentInputConnection();
+    if (searching || sensitive || ic == null) return;
+    composition.finish();
+    if (swiped != null && swipeOthers.contains(word) && endsWithSwiped(ic)) {
+      java.util.List<String> others = new java.util.ArrayList<>(swipeOthers);
+      others.set(others.indexOf(word), swiped);
+      ic.deleteSurroundingText(swiped.length(), 0);
+      ic.commitText(word, 1);
+      swiped = word;
+      swipeOthers = others;
+      keyboard.setPredictions(others);
+    } else ic.commitText(word + " ", 1);
+  }
+
+  @Override
+  public void swipe(String word, java.util.List<String> others) {
+    swipeOthers = new java.util.ArrayList<>(others);
+    swipe(word);
   }
 
   @Override

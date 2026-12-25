@@ -13,6 +13,9 @@
   sensitive copies, vibration strength, sound styles, and no repeat of a correction you undid.
 - A full-width landscape layout and a split keyboard, toggled by dragging two fingers down the
   middle, from Tools or from Settings.
+- Next-word and swipe alternatives, symbols on held letters, stronger autocorrect, personal words,
+  drag-back restore for Backspace swipes, push-to-join for split, a continuous emoji pager and a
+  high refresh rate request.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

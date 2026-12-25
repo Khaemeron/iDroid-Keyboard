@@ -68,6 +68,19 @@ final class CompositionSession {
     completer = value;
   }
 
+  private boolean strong;
+  private Set<String> personal = Set.of();
+
+  /** Also repairs two missed keys in longer words the dictionary does not know. */
+  void setStrong(boolean value) {
+    strong = value;
+  }
+
+  /** The user's own words, lower case; they are never corrected. */
+  void setPersonal(Set<String> words) {
+    personal = words;
+  }
+
   void forgetRejected() {
     rejected.clear();
   }
@@ -219,7 +232,8 @@ final class CompositionSession {
   private String bestCorrection() {
     String original = word.toString();
     if (original.isEmpty() || ready == null || ready.candidates().isEmpty()) return null;
-    if (rejected.contains(original.toLowerCase(Locale.ROOT))) return null;
+    if (rejected.contains(original.toLowerCase(Locale.ROOT))
+        || personal.contains(original.toLowerCase(Locale.ROOT))) return null;
     boolean known = ready.originalKnown();
     int length = original.codePointCount(0, original.length());
     float own = -1;
@@ -233,7 +247,9 @@ final class CompositionSession {
       boolean eligible;
       if (whitelist) eligible = !known || apostropheOnly(original, c.text());
       else if (known) eligible = accents && own >= 0 && c.confidence() - own >= 0.1f;
-      else eligible = oneEdit(original, c.text()) || accents;
+      else
+        eligible = oneEdit(original, c.text()) || accents
+            || (strong && length >= 5 && c.confidence() >= 0.3f && twoMisses(original, c.text()));
       if (!eligible || length < (whitelist || accents ? 2 : 3)) continue;
       String key = c.text().toLowerCase(Locale.ROOT);
       Candidate existing = distinct.get(key);
@@ -353,6 +369,16 @@ final class CompositionSession {
   private static String fold(String s) {
     return java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT), java.text.Normalizer.Form.NFD)
         .replaceAll("\\p{M}+", "");
+  }
+
+  /** Same length with at most two letters different, as when two keys are just missed. */
+  static boolean twoMisses(String a, String b) {
+    int[] x = a.toLowerCase(Locale.ROOT).codePoints().toArray(),
+        y = b.toLowerCase(Locale.ROOT).codePoints().toArray();
+    if (x.length != y.length) return false;
+    int count = 0;
+    for (int i = 0; i < x.length; i++) if (x[i] != y[i]) count++;
+    return count > 0 && count <= 2;
   }
 
   /** Bounded Unicode edit distance, also accepting an adjacent transposition. */

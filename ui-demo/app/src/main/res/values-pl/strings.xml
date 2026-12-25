@@ -250,4 +250,10 @@
     <string name="sound_click">"Klik"</string>
     <string name="sound_wood">"Drewno"</string>
     <string name="split_keyboard">"Klawiatura dzielona"</string>
+    <string name="next_word">"Podpowiedzi następnego słowa"</string>
+    <string name="strong_correct">"Silniejsza autokorekta"</string>
+    <string name="symbol_hold">"Symbole po przytrzymaniu liter"</string>
+    <string name="high_refresh">"Wysoka częstotliwość odświeżania"</string>
+    <string name="my_words">"Moje słowa"</string>
+    <string name="my_words_hint">"Jedno słowo w wierszu; bez poprawiania"</string>
 </resources>

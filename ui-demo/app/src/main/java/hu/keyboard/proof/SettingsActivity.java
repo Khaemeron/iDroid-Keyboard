@@ -450,6 +450,11 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.animations), "animations", true);
     toggle(getString(R.string.number_row), "number_row", false);
     toggle(getString(R.string.split_keyboard), "split", false);
+    toggle(getString(R.string.next_word), "predictions", true);
+    toggle(getString(R.string.strong_correct), "strong_correct", true);
+    toggle(getString(R.string.symbol_hold), "symbol_hold", true);
+    toggle(getString(R.string.high_refresh), "high_refresh", true);
+    row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
     toggle(getString(R.string.autocomplete), "autocomplete", true);
     toggle(getString(R.string.clear_sensitive), "clear_sensitive", true);
     toggle(getString(R.string.auto_replace), "auto_replace", true);
@@ -534,19 +539,27 @@ public final class SettingsActivity extends Activity {
     note(getString(R.string.instant_keys));
   }
 
+  private void editWords() {
+    editLines(R.string.my_words, R.string.my_words_hint, "my_words", "Khaemeron");
+  }
+
   private void editReplacements() {
+    editLines(R.string.replacements, R.string.replacements_hint, "replacements", "omw=On my way!");
+  }
+
+  private void editLines(int title, int message, String key, String example) {
     android.widget.EditText input = new android.widget.EditText(this);
     input.setMinLines(5);
     input.setGravity(Gravity.TOP);
-    input.setHint("omw=On my way!");
-    input.setText(settings.text("replacements", ""));
+    input.setHint(example);
+    input.setText(settings.text(key, ""));
     new AlertDialog.Builder(this)
-        .setTitle(R.string.replacements)
-        .setMessage(R.string.replacements_hint)
+        .setTitle(title)
+        .setMessage(message)
         .setView(input)
         .setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(android.R.string.ok, (d, w) ->
-            settings.prefs.edit().putString("replacements", input.getText().toString()).apply())
+            settings.prefs.edit().putString(key, input.getText().toString()).apply())
         .show();
   }
 

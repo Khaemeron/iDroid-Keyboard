@@ -250,4 +250,10 @@
     <string name="sound_click">"Clic"</string>
     <string name="sound_wood">"Legno"</string>
     <string name="split_keyboard">"Tastiera divisa"</string>
+    <string name="next_word">"Suggerisci la parola successiva"</string>
+    <string name="strong_correct">"Correzione automatica più forte"</string>
+    <string name="symbol_hold">"Simboli tenendo premute le lettere"</string>
+    <string name="high_refresh">"Frequenza di aggiornamento alta"</string>
+    <string name="my_words">"Le mie parole"</string>
+    <string name="my_words_hint">"Una parola per riga; mai corretta"</string>
 </resources>

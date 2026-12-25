@@ -265,4 +265,10 @@
     <string name="sound_click">"Click"</string>
     <string name="sound_wood">"Wood"</string>
     <string name="split_keyboard">"Split keyboard"</string>
+    <string name="next_word">"Next-word suggestions"</string>
+    <string name="strong_correct">"Stronger autocorrect"</string>
+    <string name="symbol_hold">"Hold letters for symbols"</string>
+    <string name="high_refresh">"High refresh rate"</string>
+    <string name="my_words">"My words"</string>
+    <string name="my_words_hint">"One word per line; these are never corrected"</string>
 </resources>

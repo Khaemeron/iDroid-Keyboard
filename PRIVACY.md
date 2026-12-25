@@ -60,7 +60,8 @@ does not keep a clipboard-history database. Text you explicitly pin (at most fou
 items, never text marked sensitive) and per-app number-row and auto-capitalization
 choices, keyed by package name, are kept in private app preferences until removed.
 Clips marked sensitive are cleared from the system clipboard after one minute
-unless that setting is turned off. Android application
+unless that setting is turned off. Words and text shortcuts you type into the settings
+lists are stored in the same private preferences. Android application
 backup is disabled in the manifest. Clearing application storage or uninstalling
 removes the application's private files and preferences.
 

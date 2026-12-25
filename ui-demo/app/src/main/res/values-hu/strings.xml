@@ -250,4 +250,10 @@
     <string name="sound_click">"Kattanás"</string>
     <string name="sound_wood">"Fa"</string>
     <string name="split_keyboard">"Osztott billentyűzet"</string>
+    <string name="next_word">"Következő szó javaslata"</string>
+    <string name="strong_correct">"Erősebb automatikus javítás"</string>
+    <string name="symbol_hold">"Szimbólum betű nyomva tartásával"</string>
+    <string name="high_refresh">"Magas képfrissítés"</string>
+    <string name="my_words">"Saját szavak"</string>
+    <string name="my_words_hint">"Soronként egy szó; ezeket nem javítja"</string>
 </resources>
