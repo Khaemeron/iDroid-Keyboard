@@ -35,3 +35,9 @@ The two README screenshots in `docs/images/` were provided and approved for incl
 by the project owner on 2026-11-11. They show the keyboard inside Grok; no ownership
 or GPL relicensing of Grok's interface is asserted. They document the private preview
 before the public renderer changes. They are documentation images, not app assets.
+
+## Rust libraries (Fenrir experimental builds)
+
+The Fenrir APK statically links the Rust standard library and the `jni` crate (with `jni-sys`,
+`cesu8`, `combine`, `bytes`, `memchr`, `log` and `thiserror`), available under the MIT and/or
+Apache-2.0 licenses. Exact versions are pinned in `ui-demo/rust/Cargo.lock`.

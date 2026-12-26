@@ -17,12 +17,12 @@ android {
     ndkVersion '27.2.12479018'
     if (providers.gradleProperty('latinimeNdkPath').isPresent()) { ndkPath providers.gradleProperty('latinimeNdkPath').get() }
     defaultConfig {
-        applicationId 'hu.keyboard.proof'
+        applicationId 'hu.keyboard.proof.fenrir'
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 27
-        versionName 'Alpha 2'
+        versionCode 1
+        versionName 'Fenrir 1'
     }
     signingConfigs {
         if (signingPath != null) {
@@ -49,6 +49,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+// Unit tests load the Rust library built for this computer (cargo build --release in ui-demo/rust).
+tasks.withType(Test).configureEach {
+    systemProperty 'java.library.path', rootProject.file('rust/target/release').absolutePath
 }
 
 dependencies { implementation project(':engine'); testImplementation 'junit:junit:4.13.2' }

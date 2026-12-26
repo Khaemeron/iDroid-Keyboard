@@ -48,4 +48,18 @@ public class SwipeDecoderTest {
     SwipeDecoder decoder = new SwipeDecoder(List.of("zoo"));
     assertNull(decoder.decode(swipe("the"), keys(), 99.9f));
   }
+
+  @Test
+  public void rustAndJavaGiveTheSameAnswers() throws Exception {
+    List<String> words =
+        Files.readAllLines(Path.of("src/main/assets/swipe/en.txt"), StandardCharsets.UTF_8);
+    SwipeDecoder java = new SwipeDecoder(words, false), rust = new SwipeDecoder(words, true);
+    org.junit.Assert.assertTrue("Rust library not loaded", rust.usesRust());
+    for (String word : List.of("the", "keyboard", "please", "phone", "would", "tomorrow", "quiz")) {
+      assertEquals(java.decode(swipe(word), keys(), 99.9f, 4), rust.decode(swipe(word), keys(), 99.9f, 4));
+      for (int length = 1; length <= word.length(); length++)
+        assertEquals(
+            java.complete(word.substring(0, length), 3), rust.complete(word.substring(0, length), 3));
+    }
+  }
 }

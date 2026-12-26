@@ -1,7 +1,7 @@
-name: iDroid APK
+name: Fenrir APK
 on:
   push:
-    branches: [idroid]
+    branches: [fenrir]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,9 +32,25 @@ jobs:
           [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
             -storepass android -keypass android -alias androiddebugkey \
             -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+      - name: Build the Rust library
+        working-directory: ui-demo/rust
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          cargo build --release
+          bin="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android33-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$bin/armv7a-linux-androideabi33-clang"
+          export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          for pair in aarch64-linux-android:arm64-v8a armv7-linux-androideabi:armeabi-v7a; do
+            cargo build --release --target "${pair%:*}"
+            mkdir -p "../app/src/main/jniLibs/${pair#*:}"
+            cp "target/${pair%:*}/release/libfenrir.so" "../app/src/main/jniLibs/${pair#*:}/"
+          done
       - name: Build
         working-directory: ui-demo
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Check the Rust library is inside the APK
+        run: unzip -l ui-demo/app/build/outputs/apk/debug/app-debug.apk | grep 'lib/arm64-v8a/libfenrir.so'
       - name: Name the APK after the version
         run: |
           version=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" ui-demo/app/build.gradle)

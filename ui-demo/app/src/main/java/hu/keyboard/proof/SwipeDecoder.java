@@ -27,10 +27,40 @@ final class SwipeDecoder {
   /** The same words as key sequences: lower case, no apostrophes. */
   private final List<int[]> letters = new ArrayList<>();
 
+  /** The Rust copy of the word list, or 0 to do the work in Java. */
+  private final long nativeWords;
+
   SwipeDecoder(List<String> words) {
+    this(words, NativeSwipe.AVAILABLE);
+  }
+
+  SwipeDecoder(List<String> words, boolean useNative) {
     this.words = words;
     for (String word : words)
       letters.add(word.toLowerCase(Locale.ROOT).codePoints().filter(Character::isLetter).toArray());
+    nativeWords = useNative && !words.isEmpty() ? createNative() : 0;
+    if (nativeWords != 0) letters.clear(); // Rust holds them now
+  }
+
+  boolean usesRust() {
+    return nativeWords != 0;
+  }
+
+  private long createNative() {
+    StringBuilder joined = new StringBuilder();
+    for (String word : words) joined.append(word.toLowerCase(Locale.ROOT)).append('\n');
+    joined.setLength(joined.length() - 1);
+    int[] counts = letters.stream().mapToInt(word -> word.length).toArray();
+    int[] all = letters.stream().flatMapToInt(java.util.Arrays::stream).toArray();
+    int[] accented = java.util.Arrays.stream(all).distinct().toArray();
+    int[] plain = java.util.Arrays.stream(accented).map(SwipeDecoder::base).toArray();
+    return NativeSwipe.create(joined.toString(), all, counts, accented, plain);
+  }
+
+  private List<String> words(int[] indices) {
+    List<String> found = new ArrayList<>();
+    if (indices != null) for (int i : indices) found.add(words.get(i));
+    return found;
   }
 
   /** The decoder for a language, or null while it is still loading. */
@@ -55,6 +85,8 @@ final class SwipeDecoder {
 
   /** Up to {@code limit} longer words starting with the prefix, most frequent first. */
   List<String> complete(String prefix, int limit) {
+    if (nativeWords != 0)
+      return words(NativeSwipe.complete(nativeWords, prefix.toLowerCase(Locale.ROOT), limit));
     List<String> found = new ArrayList<>();
     for (int i = 0; i < words.size() && found.size() < limit; i++) {
       String word = words.get(i);
@@ -67,13 +99,16 @@ final class SwipeDecoder {
   /** The key for a letter, falling back to its base letter for accented ones. */
   private static float[] center(Map<Integer, float[]> keys, int letter) {
     float[] key = keys.get(letter);
-    if (key != null) return key;
+    return key != null ? key : keys.get(base(letter));
+  }
+
+  private static int base(int letter) {
     int base;
     if (letter == 'ł') base = 'l';
     else if (letter == 'ø') base = 'o';
     else if (letter == 'ß') base = 's';
     else base = Normalizer.normalize(new String(Character.toChars(letter)), Normalizer.Form.NFD).codePointAt(0);
-    return keys.get(base);
+    return base;
   }
 
   private static float[][] resample(List<float[]> points) {
@@ -107,6 +142,18 @@ final class SwipeDecoder {
   /** Up to {@code limit} words for the traced points, best first. */
   List<String> decode(List<float[]> points, Map<Integer, float[]> keys, float keyWidth, int limit) {
     if (points.size() < 2) return new ArrayList<>();
+    if (nativeWords != 0) {
+      float[] trace = new float[points.size() * 2];
+      for (int i = 0; i < points.size(); i++) System.arraycopy(points.get(i), 0, trace, i * 2, 2);
+      int[] codes = new int[keys.size()];
+      float[] centers = new float[keys.size() * 2];
+      int at = 0;
+      for (Map.Entry<Integer, float[]> key : keys.entrySet()) {
+        codes[at] = key.getKey();
+        System.arraycopy(key.getValue(), 0, centers, at++ * 2, 2);
+      }
+      return words(NativeSwipe.decode(nativeWords, trace, codes, centers, keyWidth, limit));
+    }
     float[][] trace = resample(points);
     List<String> best = new ArrayList<>();
     List<Double> scores = new ArrayList<>();

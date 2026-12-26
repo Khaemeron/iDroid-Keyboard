@@ -25,3 +25,5 @@ validation-local/
 # Release signing material must never be published
 *.p12
 keystore.properties
+ui-demo/rust/target/
+ui-demo/app/src/main/jniLibs/
