@@ -27,6 +27,11 @@ final class Languages {
       return rows[row];
     }
 
+    /** Whether a frequency-ordered word list ships, for swipe and completion. */
+    boolean hasWordList() {
+      return !code.equals("is") && !code.equals("ja");
+    }
+
     /** Whether an autocorrect dictionary ships for this language. */
     boolean hasDictionary() {
       return !List.of("nb", "fi", "is", "ja").contains(code);

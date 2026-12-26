@@ -299,4 +299,8 @@
     <string name="clear_history">"Clear history"</string>
     <string name="kanji_note">"Kanji conversion"</string>
     <string name="nordic_note">"Autocorrect (layouts already work)"</string>
+    <string name="second_language">"Second typing language"</string>
+    <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
+    <string name="offline_dictation">"On-device dictation only"</string>
+    <string name="offline_dictation_note">"Audio stays on this phone. The language may need to be downloaded in Android settings."</string>
 </resources>

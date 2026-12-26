@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="hu.keyboard.proof.SettingsActivity"
-    android:supportsSwitchingToNextInputMethod="true">
+    android:supportsSwitchingToNextInputMethod="true"
+    android:supportsInlineSuggestions="true">
     <subtype android:label="@string/language_en" android:imeSubtypeLocale="en_US" android:languageTag="en-US" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
     <subtype android:label="@string/language_hu" android:imeSubtypeLocale="hu_HU" android:languageTag="hu-HU" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
     <subtype android:label="@string/language_de" android:imeSubtypeLocale="de_DE" android:languageTag="de-DE" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>

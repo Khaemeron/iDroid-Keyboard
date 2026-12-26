@@ -270,4 +270,8 @@
     <string name="clear_history">"Verlauf löschen"</string>
     <string name="kanji_note">"Kanji-Umwandlung"</string>
     <string name="nordic_note">"Autokorrektur (Layouts funktionieren bereits)"</string>
+    <string name="second_language">"Zweite Tippsprache"</string>
+    <string name="second_language_note">"Ihre häufigen Wörter werden nicht korrigiert und als Vervollständigung angeboten. Wischen und Autokorrektur folgen weiter der aktiven Sprache."</string>
+    <string name="offline_dictation">"Diktat nur auf dem Gerät"</string>
+    <string name="offline_dictation_note">"Audio bleibt auf diesem Handy. Die Sprache muss eventuell in den Android-Einstellungen heruntergeladen werden."</string>
 </resources>

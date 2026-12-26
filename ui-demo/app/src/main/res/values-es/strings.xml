@@ -270,4 +270,8 @@
     <string name="clear_history">"Borrar historial"</string>
     <string name="kanji_note">"Conversión a kanji"</string>
     <string name="nordic_note">"Autocorrección (los diseños ya funcionan)"</string>
+    <string name="second_language">"Segundo idioma de escritura"</string>
+    <string name="second_language_note">"Sus palabras comunes no se corrigen y se ofrecen para completar. El deslizamiento y la autocorrección siguen al idioma activo."</string>
+    <string name="offline_dictation">"Dictado solo en el dispositivo"</string>
+    <string name="offline_dictation_note">"El audio no sale de este teléfono. Puede que haya que descargar el idioma en los ajustes de Android."</string>
 </resources>

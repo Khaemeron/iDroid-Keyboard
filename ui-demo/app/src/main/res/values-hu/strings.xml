@@ -270,4 +270,8 @@
     <string name="clear_history">"Előzmények törlése"</string>
     <string name="kanji_note">"Kandzsi átalakítás"</string>
     <string name="nordic_note">"Automatikus javítás (a kiosztások már működnek)"</string>
+    <string name="second_language">"Második gépelési nyelv"</string>
+    <string name="second_language_note">"Gyakori szavait nem javítja, és kiegészítésként felajánlja. A csúsztatás és a javítás az aktív nyelvet követi."</string>
+    <string name="offline_dictation">"Diktálás csak az eszközön"</string>
+    <string name="offline_dictation_note">"A hang a telefonon marad. A nyelvet esetleg le kell tölteni az Android beállításaiban."</string>
 </resources>

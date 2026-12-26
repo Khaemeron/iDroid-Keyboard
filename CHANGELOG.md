@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Alpha 6: autofill suggestions from password managers, a second typing language, optional on-device dictation, and no dictation in no-learning fields.
 - Alpha 5: hold or drag from 123 to pick a symbol in one slide. Holding 123 no longer changes the theme.
 - Alpha 4: word learning, clipboard history, Japanese kana input and Danish, Swedish, Norwegian, Finnish and Icelandic layouts (autocorrect dictionaries for Danish and Swedish).
 - Alpha 3: the "In development" page lists only what is still missing.

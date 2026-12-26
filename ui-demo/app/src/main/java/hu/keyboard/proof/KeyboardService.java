@@ -117,6 +117,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                   y,
                   callback);
             });
+    composition.setForeign(
+        word -> {
+          SwipeDecoder other = secondWords();
+          return other != null && other.contains(word);
+        });
     composition.setLearner(
         word -> {
           if (!settings.enabled("learn_words", true)) return;
@@ -138,6 +143,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                 && word.regionMatches(true, 0, prefix, 0, prefix.length())) found.add(word);
           SwipeDecoder words = SwipeDecoder.get(this, settings.language());
           if (words != null) found.addAll(words.complete(prefix, 2));
+          SwipeDecoder other = secondWords();
+          if (other != null) found.addAll(other.complete(prefix, 1));
           return found;
         });
     composition.setListener(
@@ -221,6 +228,75 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     return root;
   }
 
+  // Password, passkey and one-time-code chips drawn by the autofill service. Their contents are
+  // never visible to the keyboard.
+  private LinearLayout autofillChips;
+  private View autofillRow;
+  private int autofillRound;
+
+  @Override
+  public android.view.inputmethod.InlineSuggestionsRequest onCreateInlineSuggestionsRequest(
+      android.os.Bundle hints) {
+    android.widget.inline.InlinePresentationSpec spec =
+        new android.widget.inline.InlinePresentationSpec.Builder(
+            new android.util.Size(dp(48), dp(40)), new android.util.Size(dp(280), dp(40))).build();
+    return new android.view.inputmethod.InlineSuggestionsRequest.Builder(java.util.List.of(spec))
+        .setMaxSuggestionCount(4)
+        .build();
+  }
+
+  @Override
+  public boolean onInlineSuggestionsResponse(
+      android.view.inputmethod.InlineSuggestionsResponse response) {
+    clearAutofill();
+    java.util.List<android.view.inputmethod.InlineSuggestion> found =
+        response.getInlineSuggestions();
+    if (found.isEmpty() || root == null) return true;
+    int round = autofillRound;
+    autofillChips = new LinearLayout(this);
+    autofillChips.setPadding(dp(8), dp(4), dp(8), dp(4));
+    android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(this);
+    scroller.setHorizontalScrollBarEnabled(false);
+    scroller.setBackgroundColor(settings.boardColor(false) | 0xff000000);
+    scroller.addView(autofillChips);
+    autofillRow = scroller;
+    LinearLayout chips = autofillChips;
+    android.view.View[] ready = new android.view.View[found.size()];
+    for (int i = 0; i < found.size(); i++) {
+      int at = i;
+      found.get(i).inflate(this,
+          new android.util.Size(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)),
+          getMainExecutor(), view -> {
+            if (view == null || round != autofillRound) return;
+            ready[at] = view;
+            chips.removeAllViews();
+            for (android.view.View chip : ready)
+              if (chip != null) chips.addView(chip);
+            showAutofill();
+          });
+    }
+    return true;
+  }
+
+  private void showAutofill() {
+    if (autofillRow == null || keyboard == null || keyboard.getParent() != root
+        || autofillRow.getParent() == root) return;
+    root.addView(autofillRow, 0, new LinearLayout.LayoutParams(-1, dp(48)));
+  }
+
+  private void clearAutofill() {
+    autofillRound++;
+    if (autofillRow != null && root != null) root.removeView(autofillRow);
+    autofillRow = null;
+    autofillChips = null;
+  }
+
+  @Override
+  public void onFinishInput() {
+    clearAutofill();
+    super.onFinishInput();
+  }
+
   @Override
   public void onStartInput(EditorInfo info, boolean restarting) {
     super.onStartInput(info, restarting);
@@ -235,6 +311,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     clipboardOffer.clear();
     composition.forgetRejected();
     composition.reset(correctionAllowed(info));
+    secondWords(); // start loading before the first word needs it
   }
 
   @Override
@@ -486,6 +563,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   public void onComputeInsets(Insets insets) {
     super.onComputeInsets(insets);
     if (keyboard == null || keyboard.getParent() != root || searching) return;
+    // With autofill chips above the board the window top is theirs, so leave the insets alone.
+    if (autofillRow != null && autofillRow.getParent() == root) return;
     int board = boardHeight(), above = keyboard.getLayoutParams().height - board;
     int hidden = above - Math.round(board * keyboard.topRoom() / 906f);
     if (hidden <= 0) return;
@@ -618,6 +697,12 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     for (String line : settings.text("my_words", "").split("\n"))
       if (!line.isBlank()) words.add(line.trim());
     return words;
+  }
+
+  /** The second typing language's word list, or null when off or still loading. */
+  private SwipeDecoder secondWords() {
+    String code = settings.text("second_language", "");
+    return code.isEmpty() || code.equals(settings.language()) ? null : SwipeDecoder.get(this, code);
   }
 
   private String learnedKey() {
@@ -905,6 +990,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     keyboard.setImeBoardPixels(height);
     keyboard.setSuggestionStrip(stripEnabled());
     root.addView(keyboard, new LinearLayout.LayoutParams(-1, height + extraHeight(height)));
+    showAutofill();
     // Height scaling is expressed by the renderer relative to actual width, including landscape.
     if (reset) {
       EditorInfo info = getCurrentInputEditorInfo();
@@ -1388,7 +1474,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       dictation.stop();
       return;
     }
-    if (sensitive || searching) {
+    if (sensitive || searching || privateEditor(getCurrentInputEditorInfo())) {
       Toast.makeText(this, getString(R.string.no_dictation_field), Toast.LENGTH_SHORT).show();
       return;
     }
@@ -1403,7 +1489,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       askMicrophone();
       return;
     }
-    if (Dictation.needsSetup(this)) {
+    if (!settings.enabled("offline_dictation", false) && Dictation.needsSetup(this)) {
       Toast.makeText(this, R.string.recognizer_setup, Toast.LENGTH_LONG).show();
       Dictation.openSettings(this);
       return;

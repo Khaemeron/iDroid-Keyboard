@@ -21,8 +21,8 @@ android {
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 30
-        versionName 'Alpha 5'
+        versionCode 31
+        versionName 'Alpha 6'
     }
     signingConfigs {
         if (signingPath != null) {

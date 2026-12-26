@@ -270,4 +270,8 @@
     <string name="clear_history">"Wyczyść historię"</string>
     <string name="kanji_note">"Konwersja na kanji"</string>
     <string name="nordic_note">"Autokorekta (układy już działają)"</string>
+    <string name="second_language">"Drugi język pisania"</string>
+    <string name="second_language_note">"Jego częste słowa nie są poprawiane i są podpowiadane jako dokończenia. Gesty i autokorekta nadal używają aktywnego języka."</string>
+    <string name="offline_dictation">"Dyktowanie tylko na urządzeniu"</string>
+    <string name="offline_dictation_note">"Dźwięk zostaje w telefonie. Język może wymagać pobrania w ustawieniach Androida."</string>
 </resources>

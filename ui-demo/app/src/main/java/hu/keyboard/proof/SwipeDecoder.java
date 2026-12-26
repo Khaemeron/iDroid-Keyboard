@@ -55,6 +55,17 @@ final class SwipeDecoder {
     return ready;
   }
 
+  private java.util.Set<String> lookup;
+
+  /** Whether the list has this word, ignoring case. The index is built on first use. */
+  boolean contains(String word) {
+    if (lookup == null) {
+      lookup = new java.util.HashSet<>(words.size() * 2);
+      for (String each : words) lookup.add(each.toLowerCase(Locale.ROOT));
+    }
+    return lookup.contains(word.toLowerCase(Locale.ROOT));
+  }
+
   /** Up to {@code limit} longer words starting with the prefix, most frequent first. */
   List<String> complete(String prefix, int limit) {
     List<String> found = new ArrayList<>();

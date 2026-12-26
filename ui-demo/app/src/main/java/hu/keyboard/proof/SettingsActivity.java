@@ -585,6 +585,17 @@ public final class SettingsActivity extends Activity {
         settings.language(), true);
     row(getString(R.string.enabled_languages), enabledLanguageNames(), "", this::enabledLanguages, false);
     note(getString(R.string.language_cycle_note));
+    java.util.List<String> names = new java.util.ArrayList<>(), codes = new java.util.ArrayList<>();
+    names.add(getString(R.string.off));
+    codes.add("");
+    for (Languages.Language language : Languages.ALL)
+      if (language.hasWordList()) {
+        names.add(language.name());
+        codes.add(language.code());
+      }
+    choice(getString(R.string.second_language), "second_language", names.toArray(new String[0]),
+        codes.toArray(new String[0]), "", true);
+    note(getString(R.string.second_language_note));
     section(settings.current().name());
     String[] layouts = settings.current().layouts().toArray(new String[0]);
     choice(getString(R.string.layout), "layout_" + settings.language(), layouts, layouts,
@@ -700,6 +711,10 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.dictation), getString(R.string.dictation_intro));
     section(getString(R.string.speech_recognition));
     toggle(getString(R.string.microphone_dictation), "dictation", true);
+    if (android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+      toggle(getString(R.string.offline_dictation), "offline_dictation", false);
+      note(getString(R.string.offline_dictation_note));
+    }
     row(
         getString(R.string.microphone_permission),
         microphone() ? getString(R.string.granted) : getString(R.string.grant),

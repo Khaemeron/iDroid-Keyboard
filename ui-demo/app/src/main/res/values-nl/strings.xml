@@ -270,4 +270,8 @@
     <string name="clear_history">"Geschiedenis wissen"</string>
     <string name="kanji_note">"Omzetting naar kanji"</string>
     <string name="nordic_note">"Autocorrectie (indelingen werken al)"</string>
+    <string name="second_language">"Tweede typtaal"</string>
+    <string name="second_language_note">"Veelgebruikte woorden worden niet gecorrigeerd en als aanvulling aangeboden. Vegen en autocorrectie volgen de actieve taal."</string>
+    <string name="offline_dictation">"Dicteren alleen op het apparaat"</string>
+    <string name="offline_dictation_note">"Audio blijft op deze telefoon. Mogelijk moet de taal in de Android-instellingen worden gedownload."</string>
 </resources>

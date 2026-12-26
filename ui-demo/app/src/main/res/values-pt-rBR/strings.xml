@@ -270,4 +270,8 @@
     <string name="clear_history">"Limpar histórico"</string>
     <string name="kanji_note">"Conversão para kanji"</string>
     <string name="nordic_note">"Correção automática (os layouts já funcionam)"</string>
+    <string name="second_language">"Segundo idioma de digitação"</string>
+    <string name="second_language_note">"Suas palavras comuns não são corrigidas e aparecem como sugestões de complemento. Deslizar e correção seguem o idioma ativo."</string>
+    <string name="offline_dictation">"Ditado somente no aparelho"</string>
+    <string name="offline_dictation_note">"O áudio fica neste celular. Pode ser preciso baixar o idioma nas configurações do Android."</string>
 </resources>

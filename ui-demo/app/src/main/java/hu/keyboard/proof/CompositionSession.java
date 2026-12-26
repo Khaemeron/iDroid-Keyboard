@@ -76,6 +76,12 @@ final class CompositionSession {
 
   private boolean strong;
   private Set<String> personal = Set.of();
+  private java.util.function.Predicate<String> foreign = word -> false;
+
+  /** Words of a second typing language; they are not corrected into the first. */
+  void setForeign(java.util.function.Predicate<String> value) {
+    foreign = value;
+  }
 
   /** Also repairs two missed keys in longer words the dictionary does not know. */
   void setStrong(boolean value) {
@@ -239,7 +245,8 @@ final class CompositionSession {
     String original = word.toString();
     if (original.isEmpty() || ready == null || ready.candidates().isEmpty()) return null;
     if (rejected.contains(original.toLowerCase(Locale.ROOT))
-        || personal.contains(original.toLowerCase(Locale.ROOT))) return null;
+        || personal.contains(original.toLowerCase(Locale.ROOT))
+        || foreign.test(original)) return null;
     boolean known = ready.originalKnown();
     int length = original.codePointCount(0, original.length());
     float own = -1;

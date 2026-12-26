@@ -46,6 +46,10 @@ Private/sensitive editors disable correction and clipboard suggestions. These
 guards depend on the editor correctly declaring its input type and options.
 Compatibility with every editor has not been established.
 
+Autofill suggestions (passwords, passkeys, codes) are drawn by the chosen autofill
+service; the keyboard cannot read them. Dictation is refused in password and
+no-learning fields, and can be limited to Android's on-device recognizer.
+
 ## Stored on the device
 
 Preferences store settings and recent emoji. Dictionary assets are copied into
