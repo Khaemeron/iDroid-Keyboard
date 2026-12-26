@@ -10,6 +10,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 jni = "0.21"
+base64 = "0.22"
+unicode-normalization = "0.1"
 
 [profile.release]
 opt-level = 3

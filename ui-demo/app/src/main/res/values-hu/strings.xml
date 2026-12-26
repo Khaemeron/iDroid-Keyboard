@@ -29,7 +29,7 @@
     <string name="privacy_title">"Adatvédelem és Android-figyelmeztetések"</string>
     <string name="privacy_short">"Helyi gépelés, külső diktálás és engedélyek"</string>
     <string name="development">"Fejlesztés alatt"</string>
-    <string name="development_summary">"Tanulás és további funkciók"</string>
+    <string name="development_summary">"Kandzsi és további északi javítás"</string>
     <string name="maintenance">"Karbantartás"</string>
     <string name="maintenance_summary">"Előzmények és alapbeállítások"</string>
     <string name="autosaved">"A változtatások automatikusan mentődnek"</string>
@@ -41,7 +41,7 @@
     <string name="suggestion_strip">"Javaslatsáv"</string>
     <string name="show_suggestions">"Javaslatok a billentyűk felett"</string>
     <string name="offer_clipboard">"Másolt szöveg felajánlása"</string>
-    <string name="suggestions_note">"A sáv akkor jelenik meg, ha a mezőben már van szöveg: bal oldalon a beírt szó, középen a javítás vagy a legjobb találat, jobbra egy további szó. Koppintásra a szó szóközzel együtt bekerül. Bekapcsolt felajánlásnál a frissen másolt szöveg 90 másodpercig a sávból is beilleszthető; a billentyűzet nem menti el."</string>
+    <string name="suggestions_note">"Koppintásra a javaslat szóközzel együtt bekerül. Bekapcsolt felajánlásnál a frissen másolt szöveg 90 másodpercig beilleszthető. A vágólapelőzmények külön beállítás."</string>
     <string name="autocorrection">"Automatikus javítás"</string>
     <string name="conservative_correction">"Óvatos szójavítás"</string>
     <string name="correction_note">"Szóköznél vagy írásjelnél javít; a sávban kiemelt szó kerül be. Az első törlés visszaállítja az eredeti szót. Jelszó-, e-mail- és webcímmezőben, illetve privát bevitelnél kikapcsol. Nem tanul és nem ment beírt szöveget."</string>
@@ -103,12 +103,6 @@
     <string name="custom">"Saját"</string>
     <string name="import_font_note">"TTF vagy OTF fájl importálása"</string>
     <string name="pending_intro">"Ezek a funkciók ebben a verzióban még nem használhatók"</string>
-    <string name="learning">"Tanulás"</string>
-    <string name="learning_note">"Személyes szótár és következő szó ajánlása"</string>
-    <string name="more_features">"További funkciók"</string>
-    <string name="gestures_note">"Csúsztatásos gépelés és további kurzormozgató gesztusok"</string>
-    <string name="extras">"Kiegészítők"</string>
-    <string name="extras_note">"Vágólap-előzmények és a fekvő mód további fejlesztése"</string>
     <string name="maintenance_intro">"A beállításokat és az emoji-előzményeket helyben tároljuk"</string>
     <string name="history">"Előzmények"</string>
     <string name="clear_recent">"Legutóbbi emojik törlése"</string>
@@ -200,7 +194,6 @@
     <string name="system">"Rendszer"</string>
     <string name="emoji_button">"Emoji gomb"</string>
     <string name="emoji_symbols">"Jelek"</string>
-    <string name="gestures">"Gesztusok"</string>
     <string name="licenses">"Licencek"</string>
     <string name="double_shift">"Dupla Shift"</string>
     <string name="offline">"Offline"</string>
@@ -269,4 +262,16 @@
     <string name="corners_fit">"Igazodjon a telefonhoz"</string>
     <string name="corners_slight">"Enyhén lekerekített"</string>
     <string name="corners_round">"Lekerekített"</string>
+    <string name="learn_words">"Új szavak tanulása"</string>
+    <string name="forget_learned">"Tanult szavak elfelejtése"</string>
+    <string name="learned_forgotten">"A tanult szavak törölve"</string>
+    <string name="clipboard_history">"Vágólapelőzmények"</string>
+    <string name="clipboard_history_note">"Legfeljebb 6 másolt szöveget őriz egy óráig ezen az eszközön. Az érzékenynek jelölt szöveg kimarad. Az Eszközök közül nyitható."</string>
+    <string name="clear_history">"Előzmények törlése"</string>
+    <string name="kanji_note">"Kandzsi átalakítás"</string>
+    <string name="nordic_note">"Automatikus javítás (a kiosztások már működnek)"</string>
+    <string name="second_language">"Második gépelési nyelv"</string>
+    <string name="second_language_note">"Gyakori szavait nem javítja, és kiegészítésként felajánlja. A csúsztatás és a javítás az aktív nyelvet követi."</string>
+    <string name="offline_dictation">"Diktálás csak az eszközön"</string>
+    <string name="offline_dictation_note">"A hang a telefonon marad. A nyelvet esetleg le kell tölteni az Android beállításaiban."</string>
 </resources>

@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacy e avvisi Android"</string>
     <string name="privacy_short">"Digitazione locale, dettatura esterna e autorizzazioni"</string>
     <string name="development">"In sviluppo"</string>
-    <string name="development_summary">"Apprendimento e altre funzioni"</string>
+    <string name="development_summary">"Kanji e altra correzione nordica"</string>
     <string name="maintenance">"Manutenzione"</string>
     <string name="maintenance_summary">"Cronologia e valori predefiniti"</string>
     <string name="autosaved">"Le modifiche vengono salvate automaticamente"</string>
@@ -41,7 +41,7 @@
     <string name="suggestion_strip">"Barra dei suggerimenti"</string>
     <string name="show_suggestions">"Mostra suggerimenti sopra i tasti"</string>
     <string name="offer_clipboard">"Proponi testo copiato"</string>
-    <string name="suggestions_note">"Tocca un suggerimento per inserirlo con uno spazio. Se attivato, il testo copiato idoneo può essere incollato per 90 secondi. Non viene salvata la cronologia degli appunti."</string>
+    <string name="suggestions_note">"Tocca un suggerimento per inserirlo con uno spazio. Se attivato, il testo copiato idoneo può essere incollato per 90 secondi. La cronologia degli appunti è un’impostazione separata."</string>
     <string name="autocorrection">"Correzione automatica"</string>
     <string name="conservative_correction">"Correzione prudente delle parole"</string>
     <string name="correction_note">"Corregge con spazio o punteggiatura. Il primo Backspace ripristina la parola originale. Disattivata nei campi password, email, URL e privati. Nessun apprendimento o cronologia di digitazione."</string>
@@ -103,12 +103,6 @@
     <string name="custom">"Personalizzato"</string>
     <string name="import_font_note">"Importa un file TTF o OTF"</string>
     <string name="pending_intro">"Queste funzioni non sono disponibili in questa versione"</string>
-    <string name="learning">"Apprendimento"</string>
-    <string name="learning_note">"Dizionario personale e previsione della parola successiva"</string>
-    <string name="more_features">"Altre funzioni"</string>
-    <string name="gestures_note">"Digitazione a scorrimento e gesti avanzati del cursore"</string>
-    <string name="extras">"Extra"</string>
-    <string name="extras_note">"Cronologia appunti e miglioramenti in orizzontale"</string>
     <string name="maintenance_intro">"Impostazioni ed emoji recenti sono salvati sul dispositivo"</string>
     <string name="history">"Cronologia"</string>
     <string name="clear_recent">"Cancella emoji recenti"</string>
@@ -200,7 +194,6 @@
     <string name="system">"Sistema"</string>
     <string name="emoji_button">"Tasto emoji"</string>
     <string name="emoji_symbols">"Simboli"</string>
-    <string name="gestures">"Gesti"</string>
     <string name="licenses">"Licenze"</string>
     <string name="double_shift">"Doppio Shift"</string>
     <string name="offline">"Offline"</string>
@@ -269,4 +262,16 @@
     <string name="corners_fit">"Adatta al telefono"</string>
     <string name="corners_slight">"Leggermente arrotondati"</string>
     <string name="corners_round">"Arrotondati"</string>
+    <string name="learn_words">"Impara nuove parole"</string>
+    <string name="forget_learned">"Dimentica parole apprese"</string>
+    <string name="learned_forgotten">"Parole apprese dimenticate"</string>
+    <string name="clipboard_history">"Cronologia appunti"</string>
+    <string name="clipboard_history_note">"Conserva fino a 6 testi copiati per un’ora su questo dispositivo. Il testo contrassegnato come sensibile viene ignorato. Si apre da Strumenti."</string>
+    <string name="clear_history">"Cancella cronologia"</string>
+    <string name="kanji_note">"Conversione in kanji"</string>
+    <string name="nordic_note">"Correzione automatica (i layout funzionano già)"</string>
+    <string name="second_language">"Seconda lingua di digitazione"</string>
+    <string name="second_language_note">"Le sue parole comuni non vengono corrette e sono proposte come completamento. Scorrimento e correzione seguono la lingua attiva."</string>
+    <string name="offline_dictation">"Dettatura solo sul dispositivo"</string>
+    <string name="offline_dictation_note">"L’audio resta su questo telefono. Potrebbe essere necessario scaricare la lingua nelle impostazioni Android."</string>
 </resources>

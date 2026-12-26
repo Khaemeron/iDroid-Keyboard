@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! The word-list work that runs on the typing thread: swipe decoding and word completion.
 
+mod arrange;
 mod bridge;
+mod core_bridge;
+mod correct;
+mod kana;
+mod memory;
 
 use std::collections::HashMap;
 

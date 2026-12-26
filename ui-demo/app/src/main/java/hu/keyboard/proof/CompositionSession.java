@@ -50,6 +50,12 @@ final class CompositionSession {
   private long generation;
   private Listener listener = value -> {};
   private java.util.function.Function<String, List<String>> completer = prefix -> List.of();
+  private Consumer<String> learner = word -> {};
+
+  /** Told about words the user kept that the dictionary does not know. */
+  void setLearner(Consumer<String> value) {
+    learner = value;
+  }
   // Words the user restored after a correction; left alone until the next field. Never stored.
   private final Set<String> rejected = new HashSet<>();
 
@@ -70,6 +76,12 @@ final class CompositionSession {
 
   private boolean strong;
   private Set<String> personal = Set.of();
+  private java.util.function.Predicate<String> foreign = word -> false;
+
+  /** Words of a second typing language; they are not corrected into the first. */
+  void setForeign(java.util.function.Predicate<String> value) {
+    foreign = value;
+  }
 
   /** Also repairs two missed keys in longer words the dictionary does not know. */
   void setStrong(boolean value) {
@@ -233,50 +245,29 @@ final class CompositionSession {
     String original = word.toString();
     if (original.isEmpty() || ready == null || ready.candidates().isEmpty()) return null;
     if (rejected.contains(original.toLowerCase(Locale.ROOT))
-        || personal.contains(original.toLowerCase(Locale.ROOT))) return null;
-    boolean known = ready.originalKnown();
-    int length = original.codePointCount(0, original.length());
-    float own = -1;
-    for (Candidate c : ready.candidates())
-      if (c.text().equalsIgnoreCase(original) && Float.isFinite(c.confidence()))
-        own = Math.max(own, c.confidence());
-    Map<String, Candidate> distinct = new HashMap<>();
-    for (Candidate c : ready.candidates()) {
-      if (!c.known() || !Float.isFinite(c.confidence()) || c.confidence() < 0.185f) continue;
-      boolean whitelist = c.confidence() >= WHITELIST, accents = accentsOnly(original, c.text());
-      boolean eligible;
-      if (whitelist) eligible = !known || apostropheOnly(original, c.text());
-      else if (known) eligible = accents && own >= 0 && c.confidence() - own >= 0.1f;
-      else
-        eligible = oneEdit(original, c.text()) || accents
-            || (strong && length >= 5 && c.confidence() >= 0.3f && twoMisses(original, c.text()));
-      if (!eligible || length < (whitelist || accents ? 2 : 3)) continue;
-      String key = c.text().toLowerCase(Locale.ROOT);
-      Candidate existing = distinct.get(key);
-      if (existing == null || c.confidence() > existing.confidence()) distinct.put(key, c);
+        || personal.contains(original.toLowerCase(Locale.ROOT))
+        || foreign.test(original)) return null;
+    int n = ready.candidates().size();
+    String[] texts = new String[n];
+    float[] confidence = new float[n], known = new float[n];
+    for (int i = 0; i < n; i++) {
+      Candidate c = ready.candidates().get(i);
+      texts[i] = c.text();
+      confidence[i] = c.confidence();
+      known[i] = c.known() ? 1 : 0;
     }
-    List<Candidate> eligible = new ArrayList<>(distinct.values());
-    if (eligible.isEmpty()) return null;
-    eligible.sort(Comparator.comparingDouble(Candidate::confidence).reversed());
-    Candidate top = eligible.get(0);
-    // Two accented forms of one word ("dziękuje", "dziękuję") both beat the bare one.
-    boolean clear =
-        eligible.size() == 1
-            || top.confidence() >= WHITELIST
-            || top.confidence() - eligible.get(1).confidence() >= 0.02f
-            || (accentsOnly(original, top.text()) && accentsOnly(original, eligible.get(1).text()));
-    return clear ? matchCase(original, top.text()) : null;
+    return NativeCore.best(original, ready.originalKnown(), texts, confidence, known, strong);
   }
 
-  /** "cant" and "can't", "im" and "I'm": the same letters, only an apostrophe added. */
   static boolean apostropheOnly(String typed, String candidate) {
-    String bare = candidate.replace("'", "").replace("\u2019", "");
-    return !bare.equals(candidate) && bare.equalsIgnoreCase(typed);
+    return NativeCore.compare(1, typed, candidate);
   }
 
   private void boundary(String separator) {
     String original = word.toString(), correction = correction();
     String replacement = correction == null ? original : correction;
+    if (correction == null && !separator.isEmpty() && ready != null && !ready.originalKnown())
+      learner.accept(original);
     editor.commit(replacement + separator);
     editor.finish();
     clearWord();
@@ -312,6 +303,7 @@ final class CompositionSession {
           && editor.deleteBefore(suffix.length())) {
         editor.commit(original);
         rejected.add(original.toLowerCase(Locale.ROOT));
+        learner.accept(original);
         blocked = true;
         return true;
       }
@@ -343,71 +335,22 @@ final class CompositionSession {
   }
 
   private static String lastWord(String value) {
-    int end = value.length();
-    while (end > 0 && !Character.isLetter(value.codePointBefore(end)))
-      end = value.offsetByCodePoints(end, -1);
-    int start = end;
-    while (start > 0 && Character.isLetter(value.codePointBefore(start)))
-      start = value.offsetByCodePoints(start, -1);
-    return value.substring(start, end);
+    return NativeCore.lastWord(value);
   }
 
   private static String matchCase(String original, String replacement) {
-    if (original.codePointCount(0, original.length()) > 1
-        && original.equals(original.toUpperCase(Locale.ROOT)))
-      return replacement.toUpperCase(Locale.ROOT);
-    if (Character.isUpperCase(original.codePointAt(0)))
-      return replacement.substring(0, 1).toUpperCase(Locale.ROOT) + replacement.substring(1);
-    return replacement;
+    return NativeCore.matchCase(original, replacement);
   }
 
-  /** True when two different words match once accents are removed ("koszonom" and "köszönöm"). */
   static boolean accentsOnly(String a, String b) {
-    return !a.equalsIgnoreCase(b) && fold(a).equals(fold(b));
+    return NativeCore.compare(0, a, b);
   }
 
-  private static String fold(String s) {
-    return java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT), java.text.Normalizer.Form.NFD)
-        .replaceAll("\\p{M}+", "");
-  }
-
-  /** Same length with at most two letters different, as when two keys are just missed. */
   static boolean twoMisses(String a, String b) {
-    int[] x = a.toLowerCase(Locale.ROOT).codePoints().toArray(),
-        y = b.toLowerCase(Locale.ROOT).codePoints().toArray();
-    if (x.length != y.length) return false;
-    int count = 0;
-    for (int i = 0; i < x.length; i++) if (x[i] != y[i]) count++;
-    return count > 0 && count <= 2;
+    return NativeCore.compare(3, a, b);
   }
 
-  /** Bounded Unicode edit distance, also accepting an adjacent transposition. */
   static boolean oneEdit(String a, String b) {
-    int[] x = a.toLowerCase(Locale.ROOT).codePoints().toArray(),
-        y = b.toLowerCase(Locale.ROOT).codePoints().toArray();
-    if (Arrays.equals(x, y) || Math.abs(x.length - y.length) > 1) return false;
-    if (x.length == y.length) {
-      int first = -1, last = -1, count = 0;
-      for (int i = 0; i < x.length; i++)
-        if (x[i] != y[i]) {
-          if (first < 0) first = i;
-          last = i;
-          count++;
-        }
-      return count == 1
-          || (count == 2 && last == first + 1 && x[first] == y[last] && x[last] == y[first]);
-    }
-    int[] longer = x.length > y.length ? x : y, shorter = x.length > y.length ? y : x;
-    int i = 0, k = 0, skips = 0;
-    while (i < longer.length && k < shorter.length) {
-      if (longer[i] == shorter[k]) {
-        i++;
-        k++;
-      } else {
-        if (++skips > 1) return false;
-        i++;
-      }
-    }
-    return true;
+    return NativeCore.compare(2, a, b);
   }
 }

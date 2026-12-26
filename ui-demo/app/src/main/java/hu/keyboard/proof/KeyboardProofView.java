@@ -560,6 +560,21 @@ public final class KeyboardProofView extends View {
     return i < 0 ? null : String.valueOf(HOLD_SYMBOLS.charAt(i));
   }
 
+  /** Lays a row's keys plus the language's extra letters evenly between two edges. */
+  private static void widen(List<Key> into, List<Key> row, String extra, Map<String, String> moves,
+      float left, float right) {
+    List<String> labels = new ArrayList<>();
+    for (Key k : row) labels.add(moves.getOrDefault(k.label, k.label));
+    extra.codePoints().forEach(cp -> labels.add(new String(Character.toChars(cp))));
+    int n = labels.size();
+    float gap = n > 10 ? 11 : 15, width = (right - left - (n - 1) * gap) / n;
+    for (int i = 0; i < n; i++) {
+      float x = left + i * (width + gap);
+      into.add(new Key(labels.get(i),
+          new RectF(x, row.get(0).rect.top, x + width, row.get(0).rect.bottom)));
+    }
+  }
+
   /** Applies the active language to the generated base rows and builds accent choices. */
   private void ensureLayout() {
     Languages.Language language = settings.current();
@@ -567,13 +582,15 @@ public final class KeyboardProofView extends View {
     if (wanted.equals(layoutKey)) return;
     layoutKey = wanted;
     Map<String, String> moves = MOVES.get(layout);
-    String extra = layout.equals("AZERTY") ? "M" : language.extra();
     List<Key> baseRows = states.get("letters"), result = new ArrayList<>(), top = new ArrayList<>();
-    List<Key> middle = new ArrayList<>();
+    List<Key> middle = new ArrayList<>(), bottom = new ArrayList<>();
     for (Key k : baseRows) {
       if (k.rect.top < 1800) top.add(k);
       else if (k.rect.top < 1950) middle.add(k);
+      else if (k.rect.top < 2100 && k.label.length() == 1) bottom.add(k);
     }
+    String topExtra = language.extra(0), bottomExtra = language.extra(2);
+    String middleExtra = layout.equals("AZERTY") ? "M" : language.extra(1);
     for (Key k : baseRows) {
       if (addressKeys && k.label.equals("space")) {
         // Keep the outside controls fixed. Drawing and hit testing share these bounds.
@@ -583,21 +600,18 @@ public final class KeyboardProofView extends View {
         result.add(new Key(".", new RectF(r.right - 118, r.top, r.right, r.bottom)));
         continue;
       }
+      if (!topExtra.isEmpty() && top.contains(k)) continue;
+      if (!middleExtra.isEmpty() && middle.contains(k)) continue;
+      if (!bottomExtra.isEmpty() && bottom.contains(k)) continue;
       String label = moves.getOrDefault(k.label, k.label);
-      if (extra != null && middle.contains(k)) continue;
       result.add(label.equals(k.label) ? k : new Key(label, k.rect));
     }
-    if (extra != null) {
-      for (int i = 0; i < 10; i++) {
-        String label = i < middle.size()
-            ? moves.getOrDefault(middle.get(i).label, middle.get(i).label)
-            : extra;
-        RectF rect =
-            new RectF(top.get(i).rect.left, middle.get(0).rect.top, top.get(i).rect.right,
-                middle.get(0).rect.bottom);
-        result.add(new Key(label, rect));
-      }
-    }
+    float left = top.get(0).rect.left, right = top.get(top.size() - 1).rect.right;
+    if (!topExtra.isEmpty()) widen(result, top, topExtra, moves, left, right);
+    if (!middleExtra.isEmpty()) widen(result, middle, middleExtra, moves, left, right);
+    if (!bottomExtra.isEmpty())
+      widen(result, bottom, bottomExtra, moves, bottom.get(0).rect.left,
+          bottom.get(bottom.size() - 1).rect.right);
     letters = result;
     languagePopups.clear();
     Map<String, String> accents = language.accentMap();
@@ -1599,6 +1613,67 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
+  // Hold or drag from 123, lift on a symbol, and the letters come back.
+  private static final long SYMBOL_HOLD_MS = 220;
+  private static final float SYMBOL_DRAG = 40;
+  private boolean symbolArmed, symbolSliding;
+  private float slideX, slideY;
+
+  private void openSymbolSlide() {
+    if (!symbolArmed) return;
+    handler.removeCallbacksAndMessages(null);
+    symbolArmed = false;
+    symbolSliding = true;
+    longPressed = true;
+    page = "numbers";
+    pressed = null;
+    trace.clear();
+    trace.add(new float[] {slideX, slideY});
+    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+    updateDescription();
+    invalidate();
+  }
+
+  private void slideTo(float x, float y) {
+    trace.add(new float[] {x, y});
+    Key next = hit(x, y);
+    if (next != pressed) {
+      pressed = next;
+      pressShownAt = android.os.SystemClock.uptimeMillis();
+      // Passing over #+= or 123 flips between the two symbol pages without lifting.
+      if (next != null && (next.label.equals("#+=") || next.label.equals("123"))) {
+        page = next.label.equals("123") ? "numbers" : "symbols";
+        pressed = hit(x, y);
+        tap();
+      }
+    }
+    invalidate();
+  }
+
+  private void finishSymbolSlide() {
+    Key chosen = pressed;
+    symbolSliding = false;
+    pressed = null;
+    trace.clear();
+    if (chosen != null && (chosen.label.length() == 1 || chosen.label.equals("space"))) {
+      tap();
+      commit(chosen);
+    }
+    page = "letters";
+    updateDescription();
+    invalidate();
+  }
+
+  private void resetSymbolSlide() {
+    if (symbolSliding) {
+      page = "letters";
+      pressed = null;
+      trace.clear();
+    }
+    symbolArmed = false;
+    symbolSliding = false;
+  }
+
   private boolean swipeAllowed() {
     return imeMode && !privateEditor && !emojiSearch && !addressKeys && !split() && page.equals("letters")
         && settings.enabled("swipe", true);
@@ -1633,7 +1708,7 @@ public final class KeyboardProofView extends View {
   private final Path ribbon = new Path();
 
   private void drawTrace(Canvas c) {
-    if (!swiping || trace.size() < 2) return;
+    if ((!swiping && !symbolSliding) || trace.size() < 2) return;
     // Only the newest stretch of the path is shown, so the tail follows the finger.
     int first = trace.size() - 1;
     float length = 0;
@@ -1817,7 +1892,9 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
       if (popupKey != null) return true;
       handler.removeCallbacksAndMessages(null);
-      if (swiping) finishSwipe();
+      symbolArmed = false;
+      if (symbolSliding) finishSymbolSlide();
+      else if (swiping) finishSwipe();
       else if (pressed != null && !longPressed) commit(pressed);
       if (emojiDown) {
         emojiDown = false;
@@ -1924,6 +2001,7 @@ public final class KeyboardProofView extends View {
       pressed = hit(x, y);
       pressShownAt = android.os.SystemClock.uptimeMillis();
       longPressed = false;
+      resetSymbolSlide();
       spaceX = x;
       slidingText = pressed != null && pressed.label.length() == 1;
       endSwipe();
@@ -1948,7 +2026,12 @@ public final class KeyboardProofView extends View {
                 }
               },
               Math.max(450, settings.number("long_press", 360)));
-        else if (imeMode && (pressed.label.equals("123") || pressed.label.equals("ABC"))) {
+        else if (imeMode && pressed.label.equals("123") && page.equals("letters")) {
+          symbolArmed = true;
+          slideX = x;
+          slideY = y;
+          handler.postDelayed(this::openSymbolSlide, SYMBOL_HOLD_MS);
+        } else if (imeMode && pressed.label.equals("ABC")) {
           Key held = pressed;
           handler.postDelayed(
               () -> {
@@ -1990,6 +2073,11 @@ public final class KeyboardProofView extends View {
           output.undoDelete();
           tap();
         }
+        return true;
+      }
+      if (symbolArmed && Math.hypot(x - slideX, y - slideY) > SYMBOL_DRAG) openSymbolSlide();
+      if (symbolSliding) {
+        slideTo(x, y);
         return true;
       }
       if (swipeCandidate && popupKey == null) {
@@ -2062,6 +2150,14 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
+      symbolArmed = false;
+      if (symbolSliding) {
+        slideTo(x, y);
+        finishSymbolSlide();
+        activePointer = -1;
+        performClick();
+        return true;
+      }
       if (swiping) {
         finishSwipe();
         activePointer = -1;
@@ -2089,6 +2185,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
+      resetSymbolSlide();
       endSwipe();
       emojiDown = false;
       stripSlot = -1;

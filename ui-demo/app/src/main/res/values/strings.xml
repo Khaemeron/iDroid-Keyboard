@@ -3,6 +3,12 @@
 <resources>
     <string name="ime_name" translatable="false">Duskwolf Fenrir</string>
     <string name="language_en" translatable="false">English</string>
+    <string name="language_da" translatable="false">Dansk</string>
+    <string name="language_sv" translatable="false">Svenska</string>
+    <string name="language_nb" translatable="false">Norsk</string>
+    <string name="language_fi" translatable="false">Suomi</string>
+    <string name="language_is" translatable="false">Íslenska</string>
+    <string name="language_ja" translatable="false">日本語</string>
     <string name="language_hu" translatable="false">Magyar</string>
     <string name="language_de" translatable="false">Deutsch</string>
     <string name="language_fr" translatable="false">Français</string>
@@ -39,7 +45,7 @@
     <string name="privacy_title">"Privacy and Android warnings"</string>
     <string name="privacy_short">"Local typing, external dictation and permissions"</string>
     <string name="development">"In development"</string>
-    <string name="development_summary">"Learning and more features"</string>
+    <string name="development_summary">"Kanji and more Nordic autocorrect"</string>
     <string name="maintenance">"Maintenance"</string>
     <string name="maintenance_summary">"History and defaults"</string>
     <string name="autosaved">"Changes are saved automatically"</string>
@@ -51,7 +57,7 @@
     <string name="suggestion_strip">"Suggestion strip"</string>
     <string name="show_suggestions">"Show suggestions above keys"</string>
     <string name="offer_clipboard">"Offer copied text"</string>
-    <string name="suggestions_note">"Tap a suggestion to insert it with a space. If clipboard offers are enabled, eligible copied text can be pasted for 90 seconds. No clipboard history is stored."</string>
+    <string name="suggestions_note">"Tap a suggestion to insert it with a space. If clipboard offers are enabled, eligible copied text can be pasted for 90 seconds. Clipboard history is a separate setting."</string>
     <string name="autocorrection">"Autocorrection"</string>
     <string name="conservative_correction">"Conservative word correction"</string>
     <string name="correction_note">"Corrects at a space or punctuation. The first Backspace restores the original word. Disabled in password, email, URL and private fields. No learning or typing history."</string>
@@ -113,12 +119,6 @@
     <string name="custom">"Custom"</string>
     <string name="import_font_note">"Import a TTF or OTF file"</string>
     <string name="pending_intro">"These features are not available in this version"</string>
-    <string name="learning">"Learning"</string>
-    <string name="learning_note">"Personal dictionary and next-word prediction"</string>
-    <string name="more_features">"More features"</string>
-    <string name="gestures_note">"Swipe typing and extended cursor gestures"</string>
-    <string name="extras">"Extras"</string>
-    <string name="extras_note">"Clipboard history and further landscape improvements"</string>
     <string name="maintenance_intro">"Settings and recent emoji are stored on this device"</string>
     <string name="history">"History"</string>
     <string name="clear_recent">"Clear recent emoji"</string>
@@ -210,7 +210,6 @@
     <string name="system">"System"</string>
     <string name="emoji_button">"Emoji button"</string>
     <string name="emoji_symbols">"Symbols"</string>
-    <string name="gestures">"Gestures"</string>
     <string name="licenses">"Licenses"</string>
     <string name="double_shift">"Double Shift"</string>
     <string name="offline">"Offline"</string>
@@ -292,4 +291,16 @@
     <string name="corners_fit">"Fit my phone"</string>
     <string name="corners_slight">"Slightly rounded"</string>
     <string name="corners_round">"Rounded"</string>
+    <string name="learn_words">"Learn new words"</string>
+    <string name="forget_learned">"Forget learned words"</string>
+    <string name="learned_forgotten">"Learned words forgotten"</string>
+    <string name="clipboard_history">"Clipboard history"</string>
+    <string name="clipboard_history_note">"Keeps up to 6 copied texts for one hour, on this device. Text marked sensitive is skipped. Open it from Tools."</string>
+    <string name="clear_history">"Clear history"</string>
+    <string name="kanji_note">"Kanji conversion"</string>
+    <string name="nordic_note">"Autocorrect (layouts already work)"</string>
+    <string name="second_language">"Second typing language"</string>
+    <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
+    <string name="offline_dictation">"On-device dictation only"</string>
+    <string name="offline_dictation_note">"Audio stays on this phone. The language may need to be downloaded in Android settings."</string>
 </resources>

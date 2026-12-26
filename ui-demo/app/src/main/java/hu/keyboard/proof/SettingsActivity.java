@@ -585,6 +585,17 @@ public final class SettingsActivity extends Activity {
         settings.language(), true);
     row(getString(R.string.enabled_languages), enabledLanguageNames(), "", this::enabledLanguages, false);
     note(getString(R.string.language_cycle_note));
+    java.util.List<String> names = new java.util.ArrayList<>(), codes = new java.util.ArrayList<>();
+    names.add(getString(R.string.off));
+    codes.add("");
+    for (Languages.Language language : Languages.ALL)
+      if (language.hasWordList()) {
+        names.add(language.name());
+        codes.add(language.code());
+      }
+    choice(getString(R.string.second_language), "second_language", names.toArray(new String[0]),
+        codes.toArray(new String[0]), "", true);
+    note(getString(R.string.second_language_note));
     section(settings.current().name());
     String[] layouts = settings.current().layouts().toArray(new String[0]);
     choice(getString(R.string.layout), "layout_" + settings.language(), layouts, layouts,
@@ -631,11 +642,11 @@ public final class SettingsActivity extends Activity {
     android.os.LocaleList selected = manager.getApplicationLocales();
     java.util.List<String> names = new java.util.ArrayList<>();
     names.add(getString(R.string.follow_system));
-    names.addAll(java.util.Arrays.asList(languageNames()));
+    names.addAll(Languages.INTERFACE.stream().map(Languages.Language::name).collect(java.util.stream.Collectors.toList()));
     int current = 0;
     if (!selected.isEmpty()) {
       Languages.Language language = Languages.forLocale(selected.get(0).toLanguageTag());
-      if (language != null) current = Languages.ALL.indexOf(language) + 1;
+      if (Languages.INTERFACE.contains(language)) current = Languages.ALL.indexOf(language) + 1;
     }
     final int chosen = current;
     row(getString(R.string.interface_language), names.get(current), "", () ->
@@ -676,6 +687,11 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.key_hints), "key_hints", false);
     toggle(getString(R.string.high_refresh), "high_refresh", true);
     row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
+    toggle(getString(R.string.learn_words), "learn_words", true);
+    row(getString(R.string.forget_learned), "", "", this::forgetLearned, false);
+    toggle(getString(R.string.clipboard_history), "clipboard_history", true);
+    note(getString(R.string.clipboard_history_note));
+    section(getString(R.string.text));
     toggle(getString(R.string.autocomplete), "autocomplete", true);
     toggle(getString(R.string.clear_sensitive), "clear_sensitive", true);
     toggle(getString(R.string.auto_replace), "auto_replace", true);
@@ -695,6 +711,10 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.dictation), getString(R.string.dictation_intro));
     section(getString(R.string.speech_recognition));
     toggle(getString(R.string.microphone_dictation), "dictation", true);
+    if (android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+      toggle(getString(R.string.offline_dictation), "offline_dictation", false);
+      note(getString(R.string.offline_dictation_note));
+    }
     row(
         getString(R.string.microphone_permission),
         microphone() ? getString(R.string.granted) : getString(R.string.grant),
@@ -758,6 +778,14 @@ public final class SettingsActivity extends Activity {
         "ms",
         getString(R.string.shift_delay_note));
     note(getString(R.string.instant_keys));
+  }
+
+  private void forgetLearned() {
+    android.content.SharedPreferences.Editor edit = settings.prefs.edit();
+    for (String key : settings.prefs.getAll().keySet())
+      if (key.startsWith("learned_")) edit.remove(key);
+    edit.apply();
+    Toast.makeText(this, R.string.learned_forgotten, Toast.LENGTH_SHORT).show();
   }
 
   private void editWords() {
@@ -844,11 +872,9 @@ public final class SettingsActivity extends Activity {
 
   private void pending() {
     heading(getString(R.string.development), getString(R.string.pending_intro));
-    section(getString(R.string.typing));
-    row(getString(R.string.learning), "", getString(R.string.learning_note), null, false);
-    section(getString(R.string.more_features));
-    row(getString(R.string.gestures), "", getString(R.string.gestures_note), null, false);
-    row(getString(R.string.extras), "", getString(R.string.extras_note), null, false);
+    section(getString(R.string.languages_layout));
+    row("日本語", "", getString(R.string.kanji_note), null, false);
+    row("Norsk · Suomi · Íslenska", "", getString(R.string.nordic_note), null, false);
   }
 
   private void maintenance() {

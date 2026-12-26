@@ -39,5 +39,5 @@ before the public renderer changes. They are documentation images, not app asset
 ## Rust libraries (Fenrir experimental builds)
 
 The Fenrir APK statically links the Rust standard library and the `jni` crate (with `jni-sys`,
-`cesu8`, `combine`, `bytes`, `memchr`, `log` and `thiserror`), available under the MIT and/or
+`cesu8`, `combine`, `bytes`, `memchr`, `log` and `thiserror`), plus `base64` and `unicode-normalization` (with `tinyvec`), available under the MIT and/or
 Apache-2.0 licenses. Exact versions are pinned in `ui-demo/rust/Cargo.lock`.

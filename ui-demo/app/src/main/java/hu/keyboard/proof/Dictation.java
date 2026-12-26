@@ -119,10 +119,16 @@ final class Dictation {
     if (!new KeyboardSettings(context).enabled(MicPermissionActivity.CONSENT_KEY, false))
       throw new IllegalStateException("External speech recognition has not been approved");
     cancel();
+    boolean offline = new KeyboardSettings(context).enabled("offline_dictation", false);
+    // "On-device only" never falls back to a recognizer that could upload audio.
+    if (offline && !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return false;
     ComponentName component = service(context);
-    if (component == null && !SpeechRecognizer.isRecognitionAvailable(context)) return false;
+    if (!offline && component == null && !SpeechRecognizer.isRecognitionAvailable(context))
+      return false;
     recognizer =
-        component == null
+        offline
+            ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+            : component == null
             ? SpeechRecognizer.createSpeechRecognizer(context)
             : SpeechRecognizer.createSpeechRecognizer(context, component);
     recognizer.setRecognitionListener(new Callbacks(recognizer));
