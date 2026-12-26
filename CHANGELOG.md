@@ -20,6 +20,8 @@
 - Illustrated themes: Duskwolf Signature, Femboy, Kawaii, Crimson Shadow Glass, Phosphor Terminal,
   Neon Graffiti, Obsidian Slate and Dead Signal.
 - A squeaky-toy key sound.
+- A dusk-styled settings app with Test, Look, Typing and System tabs and theme previews grouped as
+  Basic and Signature, the Duskwolf Glass theme, and the name Duskwolf Keyboard.
 - Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
 
 ## 0.8.4-preview — 2026-12-16

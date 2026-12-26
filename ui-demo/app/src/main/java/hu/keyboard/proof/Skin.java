@@ -28,6 +28,8 @@ final class Skin {
   }
 
   private static final Skin[] ALL = {
+    new Skin("duskwolfglass", true, 0x00000000, 0x33ffffff, 0x70ffffff, 0x1fffffff, 0x70ffffff,
+        0xfff8faff, 0xf02c3444, 0x24ffb366, 0x50000000),
     new Skin("femboy", false, 0xffeed5e6, 0xdcfff1f0, 0xfff3c9da, 0xe6f8d0dc, 0xe6ffffff,
         0xff74325a, 0xfffff4f5, 0, 0),
     new Skin("kawaii", false, 0xfffbe4e4, 0xb8ffffff, 0xfffbd0da, 0xc8fff8f6, 0xf2ffffff,
@@ -60,16 +62,25 @@ final class Skin {
 
   /** The background at the board's pixel size, painted once and then reused. */
   Bitmap scenery(Context context, int width, int height) {
-    if (scenery != null && scenery.getWidth() == width && scenery.getHeight() == height)
-      return scenery;
-    scenery = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-    Canvas c = new Canvas(scenery);
+    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height)
+      scenery = render(context, width, height);
+    return scenery;
+  }
+
+  /** Paints a new background; previews use this so they do not disturb the keyboard's copy. */
+  Bitmap render(Context context, int width, int height) {
+    Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     c.drawColor(board);
     float w = width, h = height, u = w / 1179f;
     if (w > h * 2) u = h / 500f;
     Random random = new Random(11);
     switch (id) {
+      case "duskwolfglass":
+        gradient(c, p, 0, 0, w, h, 0x40ffffff, 0x0affffff, 0x30ffb366);
+        wolf(c, p, w / 2, h * .47f, Math.min(w * .2f, h * .34f));
+        break;
       case "femboy":
         gradient(c, p, 0, 0, 0, h, 0xffe6d2ee, 0xfff6d5da, 0xfffdeee2);
         stripe(c, p, w, h, u, 0x70f3a9c8, 0);
@@ -137,7 +148,7 @@ final class Skin {
       default:
         break;
     }
-    return scenery;
+    return picture;
   }
 
   /** Sides keep their proportions at any width; only the mostly black middle stretches. */
@@ -180,6 +191,7 @@ final class Skin {
         face(c, p, 0, 6 * u, 44 * u);
         bow(c, p, 56 * u, -30 * u, 22 * u);
         break;
+      case "duskwolfglass":
       case "duskwolf":
         wave(c, p, half, u, 0x005d9be0, 0xff5d9be0, 0xffffbd70, 0x00ffbd70);
         break;
@@ -276,7 +288,7 @@ final class Skin {
     c.drawPath(wave, p);
   }
 
-  private static void wolf(Canvas c, Paint p, float x, float y, float s) {
+  static void wolf(Canvas c, Paint p, float x, float y, float s) {
     float[][] lines = {
       // head outline, ears, brow and muzzle of one side, mirrored below
       {0, -.45f, -.35f, -.5f, -.8f, -1, -.72f, -.3f, -1, .15f, -.55f, .35f, 0, 1},

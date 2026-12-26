@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Ein Wort pro Zeile; wird nie korrigiert"</string>
     <string name="key_hints">"Haltezeichen auf den Tasten anzeigen"</string>
     <string name="sound_squeak">"Quietschen"</string>
+    <string name="tab_test">"Testen"</string>
+    <string name="tab_system">"System"</string>
+    <string name="theme_basic">"Basis"</string>
+    <string name="theme_signature">"Signature"</string>
+    <string name="type_to_test">"Zum Testen hier tippen…"</string>
+    <string name="look">"Aussehen"</string>
 </resources>

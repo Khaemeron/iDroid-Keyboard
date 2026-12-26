@@ -698,7 +698,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     shape.setCornerRadius(settings.landscape() ? dp(settings.enabled("split", false) ? 24 : 4) : width() * 96f / 1179f);
     window.setBackgroundDrawable(shape);
     float density = getResources().getDisplayMetrics().density;
-    boolean glass = settings.text("theme", "system").equals("glass");
+    boolean glass = settings.text("theme", "system").endsWith("glass");
     blur = blur && !settings.text("theme", "system").equals("eink");
     window.setBackgroundBlurRadius(blur ? Math.round((glass ? 72 : 36) * density) : 0);
     if (keyboard != null) keyboard.setBlurred(blur);

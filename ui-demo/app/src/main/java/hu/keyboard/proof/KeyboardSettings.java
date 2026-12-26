@@ -10,6 +10,13 @@ import java.util.List;
 public final class KeyboardSettings {
   public final SharedPreferences prefs;
   private final Context context;
+  // Set for a theme preview: the settings behave as if this theme were chosen.
+  private String previewTheme;
+
+  KeyboardSettings(Context context, String previewTheme) {
+    this(context);
+    this.previewTheme = previewTheme;
+  }
 
   public KeyboardSettings(Context context) {
     this.context = context;
@@ -25,11 +32,16 @@ public final class KeyboardSettings {
   }
 
   public String text(String key, String fallback) {
+    if (previewTheme != null && key.equals("theme")) return previewTheme;
     return prefs.getString(key, fallback);
   }
 
-  static final String[] THEMES = {"light", "dark", "system", "oled", "glass", "material", "eink", "duskwolf",
-      "femboy", "kawaii", "crimson", "phosphor", "graffiti", "obsidian", "deadsignal"};
+  static final String[] BASIC_THEMES = {"system", "light", "dark", "oled", "glass", "material", "eink"};
+  static final String[] SIGNATURE_THEMES = {"duskwolf", "duskwolfglass", "femboy", "kawaii",
+      "crimson", "phosphor", "graffiti", "obsidian", "deadsignal"};
+  static final String[] THEMES =
+      java.util.stream.Stream.concat(java.util.Arrays.stream(BASIC_THEMES),
+          java.util.Arrays.stream(SIGNATURE_THEMES)).toArray(String[]::new);
 
   /** The illustrated theme in use, or null for the plain ones. */
   Skin skin() {
@@ -40,7 +52,8 @@ public final class KeyboardSettings {
   boolean dark() {
     if (skin() != null) return skin().dark;
     String theme = text("theme", "system");
-    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")) return true;
+    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")
+        || theme.equals("material")) return true;
     if (theme.equals("light") || theme.equals("eink")) return false;
     return (context.getResources().getConfiguration().uiMode
             & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -49,6 +62,7 @@ public final class KeyboardSettings {
 
   /** The board behind the keys; more transparent while the system blurs what is behind it. */
   int boardColor(boolean blurred) {
+    if (text("theme", "system").equals("duskwolfglass")) return blurred ? 0x59101622 : 0xf0131a27;
     if (skin() != null) return skin().board;
     switch (text("theme", "system")) {
       case "oled":

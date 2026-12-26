@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Eén woord per regel; nooit gecorrigeerd"</string>
     <string name="key_hints">"Vasthoudtekens op de toetsen tonen"</string>
     <string name="sound_squeak">"Piepje"</string>
+    <string name="tab_test">"Testen"</string>
+    <string name="tab_system">"Systeem"</string>
+    <string name="theme_basic">"Basis"</string>
+    <string name="theme_signature">"Speciaal"</string>
+    <string name="type_to_test">"Typ om de toetsen te testen…"</string>
+    <string name="look">"Uiterlijk"</string>
 </resources>

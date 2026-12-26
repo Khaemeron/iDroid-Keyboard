@@ -19,14 +19,14 @@ public final class SettingsActivity extends Activity {
   private KeyboardSettings settings;
   private LinearLayout content, group;
   private Typeface regular, medium;
-  private String screen = "home";
+  private String screen = "test", tab = "test";
   private int scrollPosition;
   private ScrollView scroll;
 
   @Override
   protected void onResume() {
     super.onResume();
-    if (settings != null && (screen.equals("home") || screen.equals("setup"))) {
+    if (settings != null && (screen.equals(tab) || screen.equals("setup"))) {
       if (scroll != null) scrollPosition = scroll.getScrollY();
       build();
     }
@@ -48,7 +48,8 @@ public final class SettingsActivity extends Activity {
             .setFontVariationSettings("'wght' 500")
             .build();
     if (state != null) {
-      screen = state.getString("screen", "home");
+      screen = state.getString("screen", "test");
+      tab = state.getString("tab", "test");
       scrollPosition = state.getInt("scroll", 0);
     }
     build();
@@ -58,15 +59,14 @@ public final class SettingsActivity extends Activity {
   public void onSaveInstanceState(Bundle state) {
     super.onSaveInstanceState(state);
     state.putString("screen", screen);
+    state.putString("tab", tab);
     state.putInt("scroll", scroll.getScrollY());
   }
 
   private void navigateBack() {
-    if (!screen.equals("home")) {
-      screen = "home";
-      scrollPosition = 0;
-      build();
-    } else finish();
+    if (!screen.equals(tab)) open(tab);
+    else if (!tab.equals("test")) show("test");
+    else finish();
   }
 
   private int dp(float value) {
@@ -75,7 +75,12 @@ public final class SettingsActivity extends Activity {
 
   private GradientDrawable shape(int color, int radius) {
     GradientDrawable d = new GradientDrawable();
-    d.setColor(color);
+    if (color == CARD) {
+      // Frosted card: a soft highlight at the top and a faint one-pixel edge.
+      d.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+      d.setColors(new int[] {0xb8303442, 0x9c1b1e27});
+      d.setStroke(Math.max(1, dp(1)), 0x24ffffff);
+    } else d.setColor(color);
     d.setCornerRadius(dp(radius));
     return d;
   }
@@ -117,30 +122,59 @@ public final class SettingsActivity extends Activity {
   }
 
   private void palette() {
-    dark =
-        (getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-    INK = dark ? 0xffeceef2 : 0xff191b20;
-    SECONDARY = dark ? 0xff9a9ea8 : 0xff62656e;
-    GROUND = dark ? 0xff111214 : 0xfff3f4f6;
-    RULE = dark ? 0xff2a2c31 : 0xffe9eaed;
-    ACCENT = dark ? 0xff6ea1ff : 0xff1757b5;
-    CARD = dark ? 0xff1c1d21 : Color.WHITE;
-    RAISED = dark ? 0xff25272c : 0xffe7e9ed;
-    TRACK = dark ? 0xff3d7bf0 : 0xff191b20;
-    RIPPLE = dark ? 0x22ffffff : 0x14000000;
+    dark = true;
+    INK = 0xfff2f3f7;
+    SECONDARY = 0xff9aa0ad;
+    GROUND = 0xff0d0e12;
+    RULE = 0x1affffff;
+    ACCENT = 0xffff9466;
+    CARD = 0xff1a1c24;
+    RAISED = 0x33ffffff;
+    TRACK = 0xffe9784b;
+    RIPPLE = 0x2affffff;
+  }
+
+  /** Charcoal with warm and cool dusk light, a little see-through so the wallpaper tints it. */
+  private Drawable night() {
+    return new Drawable() {
+      private final Paint p = new Paint();
+
+      @Override public void draw(Canvas c) {
+        int w = getBounds().width(), h = getBounds().height();
+        c.drawColor(0xec0d0e12, PorterDuff.Mode.SRC);
+        glow(c, w * .95f, h * .16f, w * .8f, 0x38ff8a50);
+        glow(c, 0, h * .42f, w * .75f, 0x26567cd6);
+        glow(c, w * .7f, h, w * .9f, 0x1cff6a3d);
+      }
+
+      private void glow(Canvas c, float x, float y, float r, int color) {
+        p.setShader(new RadialGradient(x, y, r, color, color & 0x00ffffff, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, p);
+      }
+
+      @Override public void setAlpha(int alpha) {}
+
+      @Override public void setColorFilter(ColorFilter filter) {}
+
+      @Override public int getOpacity() {
+        return PixelFormat.TRANSLUCENT;
+      }
+    };
   }
 
   private void build() {
     palette();
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+    getWindow().setFormat(PixelFormat.TRANSLUCENT);
+    getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     LinearLayout shell = column();
-    shell.setBackgroundColor(GROUND);
+    shell.setBackground(night());
     setContentView(shell);
     shell.setOnApplyWindowInsetsListener(
         (v, insets) -> {
           android.graphics.Insets bars =
-              insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+              insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                  | WindowInsets.Type.ime());
           shell.setPadding(bars.left, bars.top, bars.right, bars.bottom);
           return insets;
         });
@@ -148,38 +182,51 @@ public final class SettingsActivity extends Activity {
     WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
     if (controller != null)
       controller.setSystemBarsAppearance(
-          dark
-              ? 0
-              : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                  | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+          0,
           WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
               | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
     LinearLayout toolbar = new LinearLayout(this);
     toolbar.setGravity(Gravity.CENTER_VERTICAL);
     toolbar.setPadding(dp(20), 0, dp(20), 0);
-    shell.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(56)));
-    if (!screen.equals("home")) {
+    shell.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(60)));
+    if (!screen.equals(tab)) {
       Icon back = new Icon("back");
       back.setContentDescription(getString(R.string.back_settings));
-      back.setBackground(press(GROUND, 8));
+      back.setBackground(press(0, 8));
       toolbar.addView(back, new LinearLayout.LayoutParams(dp(44), dp(48)));
       back.setOnClickListener(v -> navigateBack());
+    } else {
+      Icon wolf = new Icon("wolf");
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(32), dp(32));
+      lp.setMarginEnd(dp(12));
+      toolbar.addView(wolf, lp);
     }
-    TextView brand = text(screen.equals("home") ? "iOS Keyboard for Android" : getString(R.string.settings), 16, INK, true);
+    TextView brand = text(getString(R.string.ime_name).toUpperCase(java.util.Locale.ROOT), 16, INK, true);
+    brand.setLetterSpacing(.04f);
     toolbar.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-    if (screen.equals("home")) {
-      TextView version = text("0.8", 13, SECONDARY, false);
-      toolbar.addView(version);
-    }
+    TextView version = text("v0.9", 12, SECONDARY, false);
+    version.setPadding(dp(10), dp(5), dp(10), dp(5));
+    version.setBackground(shape(CARD, 8));
+    toolbar.addView(version);
     scroll = new ScrollView(this);
     scroll.setFillViewport(true);
     scroll.setClipToPadding(false);
     scroll.setVerticalScrollBarEnabled(false);
     shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
     content = column();
-    content.setPadding(dp(20), dp(12), dp(20), dp(32));
+    content.setPadding(dp(16), dp(8), dp(16), dp(32));
     scroll.addView(content);
+    navigation(shell);
     switch (screen) {
+      case "look":
+        look();
+        break;
+      case "keys":
+        keys();
+        break;
+      case "system":
+        system();
+        break;
       case "setup":
         setup();
         break;
@@ -211,7 +258,7 @@ public final class SettingsActivity extends Activity {
         maintenance();
         break;
       default:
-        home();
+        test();
     }
     scroll.post(() -> scroll.scrollTo(0, scrollPosition));
   }
@@ -244,7 +291,7 @@ public final class SettingsActivity extends Activity {
     row.setGravity(Gravity.CENTER_VERTICAL);
     row.setPadding(0, dp(16), 0, dp(16));
     row.setMinimumHeight(dp(64));
-    row.setBackground(press(CARD, 6));
+    row.setBackground(press(0, 6));
     group.addView(row);
     LinearLayout labels = column();
     row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
@@ -268,91 +315,235 @@ public final class SettingsActivity extends Activity {
     addText(content, value, 13, SECONDARY, false, 12, 0);
   }
 
-  private void home() {
-    heading(getString(R.string.settings), getString(R.string.settings_intro));
-    LinearLayout preview = new LinearLayout(this);
-    preview.setGravity(Gravity.CENTER_VERTICAL);
-    preview.setPadding(dp(16), dp(16), dp(16), dp(16));
-    preview.setBackground(press(RAISED, 12));
-    content.addView(preview);
-    Icon mark = new Icon("mark");
-    preview.addView(mark, new LinearLayout.LayoutParams(dp(56), dp(56)));
-    LinearLayout copy = column();
-    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1);
-    cp.setMargins(dp(16), 0, dp(12), 0);
-    preview.addView(copy, cp);
-    addText(copy, getString(R.string.try_keyboard), 16, INK, true, 0, 6);
-    addText(
-        copy,
-        settings.current().name() + " · " + settings.layout(),
-        13,
-        SECONDARY,
-        false,
-        0,
-        0);
-    preview.addView(new Icon("arrow"), new LinearLayout.LayoutParams(dp(20), dp(20)));
-    preview.setContentDescription(getString(R.string.try_keyboard));
-    preview.setFocusable(true);
-    preview.setOnClickListener(v -> startActivity(new Intent(this, TypingActivity.class)));
-    note(
-        selected()
-            ? getString(R.string.keyboard_active)
-            : getString(R.string.keyboard_activate));
+  private void show(String page) {
+    tab = page;
+    open(page);
+  }
+
+  private void navigation(LinearLayout shell) {
+    LinearLayout bar = new LinearLayout(this);
+    bar.setBackgroundColor(0xb314161d);
+    bar.setPadding(dp(8), dp(6), dp(8), dp(6));
+    String[] pages = {"test", "look", "keys", "system"};
+    int[] labels = {R.string.tab_test, R.string.look, R.string.typing, R.string.tab_system};
+    for (int i = 0; i < pages.length; i++) {
+      String page = pages[i];
+      boolean on = tab.equals(page);
+      LinearLayout item = column();
+      item.setGravity(Gravity.CENTER_HORIZONTAL);
+      item.setPadding(0, dp(6), 0, dp(6));
+      item.setBackground(press(on ? 0x2eff9466 : 0, 16));
+      Icon icon = new Icon(page);
+      icon.tint = on ? ACCENT : SECONDARY;
+      item.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+      TextView label = text(getString(labels[i]), 11, on ? ACCENT : SECONDARY, on);
+      label.setPadding(0, dp(4), 0, 0);
+      item.addView(label, new LinearLayout.LayoutParams(-2, -2));
+      item.setContentDescription(getString(labels[i]));
+      item.setSelected(on);
+      item.setFocusable(true);
+      item.setOnClickListener(v -> show(page));
+      bar.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
+    }
+    shell.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+  }
+
+  private String themeName(String id) {
+    int[] names = {R.string.follow_system, R.string.light, R.string.dark, R.string.theme_oled,
+        R.string.theme_glass, R.string.theme_material, R.string.theme_eink,
+        R.string.theme_duskwolf, R.string.theme_duskwolfglass, R.string.theme_femboy,
+        R.string.theme_kawaii, R.string.theme_crimson, R.string.theme_phosphor,
+        R.string.theme_graffiti, R.string.theme_obsidian, R.string.theme_deadsignal};
+    int i = java.util.Arrays.asList(KeyboardSettings.THEMES).indexOf(id);
+    return getString(names[Math.max(0, i)]);
+  }
+
+  private LinearLayout card(LinearLayout parent, int bottom) {
+    LinearLayout card = column();
+    card.setBackground(shape(CARD, 18));
+    card.setPadding(dp(14), dp(14), dp(14), dp(14));
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+    lp.setMargins(0, 0, 0, dp(bottom));
+    parent.addView(card, lp);
+    return card;
+  }
+
+  private LinearLayout tile(LinearLayout pair, String title, String value, Runnable action) {
+    LinearLayout tile = column();
+    tile.setBackground(shape(CARD, 18));
+    tile.setPadding(dp(14), dp(14), dp(14), dp(14));
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+    lp.setMargins(dp(5), dp(5), dp(5), dp(5));
+    pair.addView(tile, lp);
+    addText(tile, title, 15, INK, true, 0, 4);
+    addText(tile, value, 12, SECONDARY, false, 0, 10);
+    if (action != null) {
+      tile.setFocusable(true);
+      tile.setOnClickListener(v -> action.run());
+    }
+    return tile;
+  }
+
+  private LinearLayout pair() {
+    LinearLayout pair = new LinearLayout(this);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(132));
+    lp.setMargins(-dp(5), 0, -dp(5), 0);
+    content.addView(pair, lp);
+    return pair;
+  }
+
+  private void test() {
+    String theme = settings.text("theme", "system");
+    LinearLayout sandbox = card(content, 6);
+    addText(sandbox, getString(R.string.try_keyboard), 16, INK, true, 0, 10);
+    ThemePreview preview = new ThemePreview(this, theme);
+    preview.setContentDescription(themeName(theme));
+    sandbox.addView(preview, new LinearLayout.LayoutParams(-1, dp(96)));
+    EditText input = new EditText(this);
+    input.setHint(R.string.type_to_test);
+    input.setTextSize(15);
+    input.setTextColor(INK);
+    input.setHintTextColor(SECONDARY);
+    input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+    input.setMinLines(2);
+    input.setGravity(Gravity.TOP);
+    input.setPadding(dp(14), dp(12), dp(14), dp(12));
+    GradientDrawable field = shape(0x26ffffff, 12);
+    field.setStroke(Math.max(1, dp(1)), 0x2effffff);
+    input.setBackground(field);
+    LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
+    ip.setMargins(0, dp(12), 0, dp(10));
+    sandbox.addView(input, ip);
+    addText(sandbox, (selected() ? "\u2713 " + getString(R.string.active) + " \u00b7 " : "")
+        + settings.current().name() + " \u00b7 " + settings.layout(), 12, SECONDARY, false, 0, 0);
+
+    LinearLayout first = pair();
+    LinearLayout themeTile = tile(first, getString(R.string.theme), themeName(theme), () -> show("look"));
+    themeTile.addView(new ThemePreview(this, theme), new LinearLayout.LayoutParams(-1, dp(48)));
+    LinearLayout layoutTile = tile(first, getString(R.string.layout),
+        settings.current().name() + " \u00b7 " + settings.layout(), () -> open("language"));
+    addText(layoutTile, settings.layout(), 20, ACCENT, true, 8, 0);
+    LinearLayout second = pair();
+    boolean haptic = settings.enabled("haptic", true);
+    LinearLayout hapticTile = tile(second, getString(R.string.vibration),
+        getString(R.string.feedback), () -> open("appearance"));
+    Switch control = new Switch(this);
+    control.setShowText(false);
+    control.setChecked(haptic);
+    control.setContentDescription(getString(R.string.vibration));
+    control.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+    control.setTrackTintList(new ColorStateList(
+        new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
+        new int[] {TRACK, 0xff45474d}));
+    control.setOnCheckedChangeListener(
+        (button, value) -> settings.prefs.edit().putBoolean("haptic", value).apply());
+    hapticTile.addView(control, new LinearLayout.LayoutParams(dp(52), dp(40)));
+    int height = settings.number("height", 100);
+    LinearLayout heightTile = tile(second, getString(R.string.height), height + "%", null);
+    SeekBar slider = new SeekBar(this);
+    slider.setMin(75);
+    slider.setMax(115);
+    slider.setProgress(height);
+    slider.setContentDescription(getString(R.string.height));
+    slider.setProgressTintList(ColorStateList.valueOf(ACCENT));
+    slider.setThumbTintList(ColorStateList.valueOf(ACCENT));
+    TextView shown = (TextView) heightTile.getChildAt(1);
+    slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+      public void onStartTrackingTouch(SeekBar s) {}
+
+      public void onStopTrackingTouch(SeekBar s) {}
+
+      public void onProgressChanged(SeekBar s, int value, boolean user) {
+        shown.setText(value + "%");
+        if (user) settings.prefs.edit().putInt("height", value).apply();
+      }
+    });
+    heightTile.addView(slider, new LinearLayout.LayoutParams(-1, dp(40)));
+
     section(getString(R.string.usage));
-    row(
-        getString(R.string.enable_keyboard),
-        selected() ? getString(R.string.active) : getString(R.string.setup),
-        "",
-        () -> open("setup"),
-        false);
-    section(getString(R.string.typing));
-    row(
-        getString(R.string.languages_layout),
-        settings.current().name(),
-        "",
-        () -> open("language"),
-        false);
-    row(
-        getString(R.string.correction),
-        getString(R.string.offline),
-        getString(R.string.correction_summary),
-        () -> open("correction"),
-        false);
-    row(
-        getString(R.string.typing_comfort),
-        "",
-        getString(R.string.typing_summary),
-        () -> open("typing"),
-        false);
-    row(
-        getString(R.string.dictation),
-        !settings.enabled("dictation", true) ? getString(R.string.off) : microphone() ? "Google" : getString(R.string.permission_needed),
-        getString(R.string.dictation_summary),
-        () -> open("dictation"),
-        false);
-    row(
-        getString(R.string.timings),
-        settings.number("long_press", 360) + " ms",
-        getString(R.string.timing_summary),
-        () -> open("timing"),
-        false);
-    row(
-        getString(R.string.appearance_feedback),
-        "",
-        getString(R.string.appearance_summary),
-        () -> open("appearance"),
-        false);
+    row(getString(R.string.enable_keyboard),
+        selected() ? getString(R.string.active) : getString(R.string.setup), "",
+        () -> open("setup"), false);
+    note(selected() ? getString(R.string.keyboard_active) : getString(R.string.keyboard_activate));
+  }
+
+  private void themes(String title, String[] ids) {
+    addText(content, title, 14, ACCENT, true, 16, 10);
+    String current = settings.text("theme", "system");
+    LinearLayout pair = null;
+    for (int i = 0; i < ids.length; i++) {
+      if (i % 2 == 0) {
+        pair = new LinearLayout(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(-dp(5), 0, -dp(5), 0);
+        content.addView(pair, lp);
+      }
+      String id = ids[i];
+      LinearLayout cell = column();
+      cell.setPadding(dp(5), dp(5), dp(5), dp(5));
+      ThemePreview preview = new ThemePreview(this, id);
+      preview.choose(id.equals(current));
+      cell.addView(preview, new LinearLayout.LayoutParams(-1, dp(72)));
+      TextView name = text(themeName(id), 12, id.equals(current) ? ACCENT : INK, false);
+      name.setPadding(dp(4), dp(6), 0, dp(4));
+      cell.addView(name);
+      cell.setContentDescription(themeName(id));
+      cell.setSelected(id.equals(current));
+      cell.setFocusable(true);
+      cell.setOnClickListener(v -> {
+        settings.prefs.edit().putString("theme", id).apply();
+        scrollPosition = scroll.getScrollY();
+        build();
+      });
+      pair.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+    }
+    if (ids.length % 2 == 1) pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+  }
+
+  private void look() {
+    heading(getString(R.string.look), "");
+    themes(getString(R.string.theme_basic), KeyboardSettings.BASIC_THEMES);
+    themes(getString(R.string.theme_signature), KeyboardSettings.SIGNATURE_THEMES);
+    section(getString(R.string.keyboard));
+    row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
+        () -> open("appearance"), false);
+    toggle(getString(R.string.key_shadows), "shadows", true);
+    toggle(getString(R.string.animations), "animations", true);
+    toggle(getString(R.string.key_hints), "key_hints", false);
+    toggle(getString(R.string.high_refresh), "high_refresh", true);
     row("Emoji", "", getString(R.string.emoji_summary), () -> open("emoji"), false);
+  }
+
+  private void keys() {
+    heading(getString(R.string.typing), "");
+    section(getString(R.string.typing));
+    row(getString(R.string.languages_layout), settings.current().name(), "",
+        () -> open("language"), false);
+    row(getString(R.string.correction), getString(R.string.offline),
+        getString(R.string.correction_summary), () -> open("correction"), false);
+    row(getString(R.string.typing_comfort), "", getString(R.string.typing_summary),
+        () -> open("typing"), false);
+    row(getString(R.string.dictation),
+        !settings.enabled("dictation", true) ? getString(R.string.off)
+            : microphone() ? "Google" : getString(R.string.permission_needed),
+        getString(R.string.dictation_summary), () -> open("dictation"), false);
+    row(getString(R.string.timings), settings.number("long_press", 360) + " ms",
+        getString(R.string.timing_summary), () -> open("timing"), false);
+  }
+
+  private void system() {
+    heading(getString(R.string.tab_system), "");
     section(getString(R.string.application));
+    row(getString(R.string.enable_keyboard),
+        selected() ? getString(R.string.active) : getString(R.string.setup), "",
+        () -> open("setup"), false);
     row(getString(R.string.privacy_title), "", getString(R.string.privacy_short),
         () -> startActivity(new Intent(this, PrivacyActivity.class)), false);
-    row(
-        getString(R.string.development),
-        "",
-        getString(R.string.development_summary),
-        () -> open("pending"),
-        false);
-    row(getString(R.string.maintenance), "", getString(R.string.maintenance_summary), () -> open("maintenance"), false);
+    row(getString(R.string.development), "", getString(R.string.development_summary),
+        () -> open("pending"), false);
+    row(getString(R.string.maintenance), "", getString(R.string.maintenance_summary),
+        () -> open("maintenance"), false);
     note(getString(R.string.autosaved));
   }
 
@@ -568,19 +759,8 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.appearance), getString(R.string.appearance_intro));
     section(getString(R.string.keyboard));
     timing(getString(R.string.height), "height", 100, 75, 115, "%", getString(R.string.height_note));
-    choice(
-        getString(R.string.theme),
-        "theme",
-        new String[] {getString(R.string.light), getString(R.string.dark), getString(R.string.follow_system),
-          getString(R.string.theme_oled), getString(R.string.theme_glass), getString(R.string.theme_material),
-          getString(R.string.theme_eink), getString(R.string.theme_duskwolf),
-          getString(R.string.theme_femboy), getString(R.string.theme_kawaii),
-          getString(R.string.theme_crimson), getString(R.string.theme_phosphor),
-          getString(R.string.theme_graffiti), getString(R.string.theme_obsidian),
-          getString(R.string.theme_deadsignal)},
-        KeyboardSettings.THEMES,
-        "system",
-        false);
+    row(getString(R.string.theme), themeName(settings.text("theme", "system")), "",
+        () -> show("look"), false);
     choice(getString(R.string.one_handed), "one_handed",
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
@@ -889,7 +1069,7 @@ public final class SettingsActivity extends Activity {
     reset.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
     reset.setMinHeight(dp(44));
     reset.setMinWidth(dp(80));
-    reset.setBackground(press(CARD, 6));
+    reset.setBackground(press(0, 6));
     reset.setContentDescription(getString(R.string.default_accessibility, title, fallback, unit));
     footer.addView(reset);
     reset.setOnClickListener(v -> number.setText(String.valueOf(fallback)));
@@ -930,6 +1110,7 @@ public final class SettingsActivity extends Activity {
   private final class Icon extends View {
     private final String type;
     private final Paint pen = new Paint(3);
+    int tint = SECONDARY;
 
     Icon(String type) {
       super(SettingsActivity.this);
@@ -945,46 +1126,60 @@ public final class SettingsActivity extends Activity {
     protected void onDraw(Canvas c) {
       super.onDraw(c);
       float size = Math.min(getWidth(), getHeight());
-      if (!type.equals("mark")) size = Math.min(size, dp(24));
+      if (!type.equals("wolf")) size = Math.min(size, dp(24));
       c.save();
       c.translate((getWidth() - size) / 2, (getHeight() - size) / 2);
       c.scale(size / 24, size / 24);
-      pen.setColor(SECONDARY);
+      pen.setColor(tint);
       pen.setStyle(Paint.Style.STROKE);
       pen.setStrokeWidth(1.7f);
       pen.setStrokeCap(Paint.Cap.ROUND);
       pen.setStrokeJoin(Paint.Join.ROUND);
       Path p = new Path();
-      if (type.equals("mark")) {
-        pen.setColor(0xff191b20);
-        pen.setStyle(Paint.Style.FILL);
-        c.drawRoundRect(1, 1, 23, 23, 5, 5, pen);
-        pen.setColor(Color.WHITE);
-        c.drawRoundRect(5, 5, 19, 19, 3, 3, pen);
-        pen.setColor(0xff191b20);
-        pen.setStyle(Paint.Style.STROKE);
-        pen.setStrokeWidth(1.4f);
-        c.drawOval(9, 10, 15, 16, pen);
-        pen.setColor(0xff1757b5);
-        c.drawLine(10, 8, 11.3f, 6.7f, pen);
-        c.drawLine(13.2f, 8, 14.5f, 6.7f, pen);
-      } else {
-        if (type.equals("chevron")) {
-          p.moveTo(9, 6);
-          p.lineTo(15, 12);
-          p.lineTo(9, 18);
-        } else if (type.equals("back")) {
-          p.moveTo(14, 6);
-          p.lineTo(8, 12);
-          p.lineTo(14, 18);
-        } else {
-          p.moveTo(5, 12);
-          p.lineTo(19, 12);
-          p.moveTo(13, 6);
-          p.lineTo(19, 12);
-          p.lineTo(13, 18);
+      switch (type) {
+        case "wolf" -> Skin.wolf(c, pen, 12, 13, 10);
+        case "test" -> {
+          c.drawRoundRect(2, 6, 22, 18, 3, 3, pen);
+          for (int x = 6; x <= 18; x += 4) c.drawPoint(x, 10, pen);
+          c.drawLine(8, 14, 16, 14, pen);
         }
-        c.drawPath(p, pen);
+        case "look" -> {
+          c.drawCircle(12, 12, 9, pen);
+          c.drawCircle(8, 10, 1, pen);
+          c.drawCircle(12, 8, 1, pen);
+          c.drawCircle(16, 10, 1, pen);
+          c.drawCircle(14, 16, 2, pen);
+        }
+        case "keys" -> {
+          p.moveTo(4, 19);
+          p.lineTo(9, 5);
+          p.lineTo(14, 19);
+          p.moveTo(6, 14);
+          p.lineTo(12, 14);
+          p.moveTo(19, 6);
+          p.lineTo(19, 19);
+          c.drawPath(p, pen);
+        }
+        case "system" -> {
+          c.drawCircle(12, 12, 3.5f, pen);
+          c.drawCircle(12, 12, 7, pen);
+          for (int i = 0; i < 8; i++) {
+            c.drawLine(12, 2.5f, 12, 5, pen);
+            c.rotate(45, 12, 12);
+          }
+        }
+        default -> {
+          if (type.equals("chevron")) {
+            p.moveTo(9, 6);
+            p.lineTo(15, 12);
+            p.lineTo(9, 18);
+          } else {
+            p.moveTo(14, 6);
+            p.lineTo(8, 12);
+            p.lineTo(14, 18);
+          }
+          c.drawPath(p, pen);
+        }
       }
       c.restore();
     }

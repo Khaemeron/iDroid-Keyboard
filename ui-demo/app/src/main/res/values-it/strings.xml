@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Una parola per riga; mai corretta"</string>
     <string name="key_hints">"Mostra sui tasti i caratteri secondari"</string>
     <string name="sound_squeak">"Squittio"</string>
+    <string name="tab_test">"Prova"</string>
+    <string name="tab_system">"Sistema"</string>
+    <string name="theme_basic">"Base"</string>
+    <string name="theme_signature">"Speciali"</string>
+    <string name="type_to_test">"Scrivi per provare i tasti…"</string>
+    <string name="look">"Aspetto"</string>
 </resources>

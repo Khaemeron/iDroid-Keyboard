@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Uma palavra por linha; nunca corrigida"</string>
     <string name="key_hints">"Mostrar nas teclas os caracteres secundários"</string>
     <string name="sound_squeak">"Guincho de brinquedo"</string>
+    <string name="tab_test">"Testar"</string>
+    <string name="tab_system">"Sistema"</string>
+    <string name="theme_basic">"Básicos"</string>
+    <string name="theme_signature">"Exclusivos"</string>
+    <string name="type_to_test">"Digite para testar as teclas…"</string>
+    <string name="look">"Visual"</string>
 </resources>

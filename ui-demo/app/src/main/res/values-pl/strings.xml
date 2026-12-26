@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Jedno słowo w wierszu; bez poprawiania"</string>
     <string name="key_hints">"Pokazuj znaki przytrzymania na klawiszach"</string>
     <string name="sound_squeak">"Pisk"</string>
+    <string name="tab_test">"Test"</string>
+    <string name="tab_system">"System"</string>
+    <string name="theme_basic">"Podstawowe"</string>
+    <string name="theme_signature">"Autorskie"</string>
+    <string name="type_to_test">"Pisz, aby wypróbować klawisze…"</string>
+    <string name="look">"Wygląd"</string>
 </resources>

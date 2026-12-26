@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Un mot par ligne, jamais corrigé"</string>
     <string name="key_hints">"Afficher les caractères secondaires sur les touches"</string>
     <string name="sound_squeak">"Couinement"</string>
+    <string name="tab_test">"Essai"</string>
+    <string name="tab_system">"Système"</string>
+    <string name="theme_basic">"Basique"</string>
+    <string name="theme_signature">"Signature"</string>
+    <string name="type_to_test">"Écrivez pour essayer les touches…"</string>
+    <string name="look">"Style"</string>
 </resources>

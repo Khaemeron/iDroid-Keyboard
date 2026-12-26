@@ -258,4 +258,10 @@
     <string name="my_words_hint">"Soronként egy szó; ezeket nem javítja"</string>
     <string name="key_hints">"Nyomva tartási karakterek a billentyűkön"</string>
     <string name="sound_squeak">"Nyikkanás"</string>
+    <string name="tab_test">"Próba"</string>
+    <string name="tab_system">"Rendszer"</string>
+    <string name="theme_basic">"Alap"</string>
+    <string name="theme_signature">"Egyedi"</string>
+    <string name="type_to_test">"Írj a billentyűk kipróbálásához…"</string>
+    <string name="look">"Külső"</string>
 </resources>
