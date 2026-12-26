@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Bottom corners setting (fits the phone by default) and a Duskwolf app icon.
 - App themes (Duskwolf, TwilightFox, Aurora, Silvermoon, Lo-Fi); APK named after the version.
 - Alpha 1: first official work-in-progress version of Duskwolf Keyboard.
 - Renamed to iDroid Keyboard.

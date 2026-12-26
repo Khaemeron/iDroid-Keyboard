@@ -265,4 +265,8 @@
     <string name="type_to_test">"Digite para testar as teclas…"</string>
     <string name="look">"Visual"</string>
     <string name="app_theme">"Tema do app"</string>
+    <string name="bottom_corners">"Cantos inferiores"</string>
+    <string name="corners_fit">"Ajustar ao meu celular"</string>
+    <string name="corners_slight">"Levemente arredondados"</string>
+    <string name="corners_round">"Arredondados"</string>
 </resources>

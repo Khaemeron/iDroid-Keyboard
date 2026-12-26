@@ -265,4 +265,8 @@
     <string name="type_to_test">"Écrivez pour essayer les touches…"</string>
     <string name="look">"Style"</string>
     <string name="app_theme">"Thème de l’application"</string>
+    <string name="bottom_corners">"Coins inférieurs"</string>
+    <string name="corners_fit">"Adapter à mon téléphone"</string>
+    <string name="corners_slight">"Légèrement arrondis"</string>
+    <string name="corners_round">"Arrondis"</string>
 </resources>

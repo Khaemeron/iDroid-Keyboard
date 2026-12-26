@@ -288,4 +288,8 @@
     <string name="look">"Look"</string>
     <string name="theme_duskwolfglass" translatable="false">Duskwolf Glass</string>
     <string name="app_theme">"App theme"</string>
+    <string name="bottom_corners">"Bottom corners"</string>
+    <string name="corners_fit">"Fit my phone"</string>
+    <string name="corners_slight">"Slightly rounded"</string>
+    <string name="corners_round">"Rounded"</string>
 </resources>

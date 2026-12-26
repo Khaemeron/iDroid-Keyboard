@@ -265,4 +265,8 @@
     <string name="type_to_test">"Zum Testen hier tippen…"</string>
     <string name="look">"Aussehen"</string>
     <string name="app_theme">"App-Design"</string>
+    <string name="bottom_corners">"Untere Ecken"</string>
+    <string name="corners_fit">"An mein Handy anpassen"</string>
+    <string name="corners_slight">"Leicht abgerundet"</string>
+    <string name="corners_round">"Abgerundet"</string>
 </resources>

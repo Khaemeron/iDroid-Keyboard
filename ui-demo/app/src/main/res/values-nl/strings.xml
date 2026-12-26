@@ -265,4 +265,8 @@
     <string name="type_to_test">"Typ om de toetsen te testen…"</string>
     <string name="look">"Uiterlijk"</string>
     <string name="app_theme">"App-thema"</string>
+    <string name="bottom_corners">"Onderhoeken"</string>
+    <string name="corners_fit">"Aanpassen aan mijn telefoon"</string>
+    <string name="corners_slight">"Licht afgerond"</string>
+    <string name="corners_round">"Afgerond"</string>
 </resources>

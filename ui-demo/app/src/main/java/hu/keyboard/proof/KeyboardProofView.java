@@ -741,16 +741,27 @@ public final class KeyboardProofView extends View {
     return new String[] {"A", "E", "O", "U"}[i - 3];
   }
 
+  /**
+   * How much of the designed bottom curve to draw. 0 runs the board into the corners, so each
+   * phone's own screen shape rounds it and no gap can show, whatever the bezels are like.
+   */
+  static float cornerScale(String choice) {
+    return "round".equals(choice) ? 1 : "slight".equals(choice) ? .45f : 0;
+  }
+
+  static float bottomCorners;
+
   // Coordinates use the same 1179-unit width on both the keyboard and the emoji panel.
   static void drawSurface(Canvas c, float top, float bottom, int tint, boolean dark, boolean joined) {
     Path outline = new Path();
     float shoulder = joined ? 0 : 86;
     outline.moveTo(shoulder, top);
     outline.cubicTo(shoulder * .32f, top, 0, top + shoulder * .28f, 0, top + shoulder * 1.24f);
-    outline.lineTo(0, bottom - 208);
-    outline.cubicTo(0, bottom - 67, 37, bottom, 144, bottom);
-    outline.lineTo(W - 144, bottom);
-    outline.cubicTo(W - 37, bottom, W, bottom - 67, W, bottom - 208);
+    float k = bottomCorners;
+    outline.lineTo(0, bottom - 208 * k);
+    outline.cubicTo(0, bottom - 67 * k, 37 * k, bottom, 144 * k, bottom);
+    outline.lineTo(W - 144 * k, bottom);
+    outline.cubicTo(W - 37 * k, bottom, W, bottom - 67 * k, W, bottom - 208 * k);
     outline.lineTo(W, top + shoulder * 1.24f);
     outline.cubicTo(W, top + shoulder * .28f, W - shoulder * .32f, top, W - shoulder, top);
     outline.close();
@@ -788,7 +799,7 @@ public final class KeyboardProofView extends View {
     int width = Math.round(W * scale), height = Math.round((H - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
     float upper = arranged() ? (split() ? 64 : 10) : 96;
-    float lower = arranged() ? 0 : 130;
+    float lower = arranged() ? 0 : 130 * bottomCorners;
     sceneryClip.rewind();
     sceneryClip.addRoundRect(new RectF(0, top, W, H),
         new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
@@ -799,6 +810,7 @@ public final class KeyboardProofView extends View {
   }
 
   private void drawBackdrop(Canvas c) {
+    bottomCorners = cornerScale(settings.text("bottom_corners", "fit"));
     drawSheet(c);
     drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
   }

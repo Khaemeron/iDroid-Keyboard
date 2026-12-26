@@ -265,4 +265,8 @@
     <string name="type_to_test">"Írj a billentyűk kipróbálásához…"</string>
     <string name="look">"Külső"</string>
     <string name="app_theme">"Alkalmazás témája"</string>
+    <string name="bottom_corners">"Alsó sarkok"</string>
+    <string name="corners_fit">"Igazodjon a telefonhoz"</string>
+    <string name="corners_slight">"Enyhén lekerekített"</string>
+    <string name="corners_round">"Lekerekített"</string>
 </resources>

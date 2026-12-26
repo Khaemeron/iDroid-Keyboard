@@ -265,4 +265,8 @@
     <string name="type_to_test">"Scrivi per provare i tasti…"</string>
     <string name="look">"Aspetto"</string>
     <string name="app_theme">"Tema dell’app"</string>
+    <string name="bottom_corners">"Angoli inferiori"</string>
+    <string name="corners_fit">"Adatta al telefono"</string>
+    <string name="corners_slight">"Leggermente arrotondati"</string>
+    <string name="corners_round">"Arrotondati"</string>
 </resources>

@@ -524,6 +524,10 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
+    choice(getString(R.string.bottom_corners), "bottom_corners",
+        new String[] {getString(R.string.corners_fit), getString(R.string.corners_slight),
+            getString(R.string.corners_round)},
+        new String[] {"fit", "slight", "round"}, "fit", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
     toggle(getString(R.string.key_hints), "key_hints", false);
