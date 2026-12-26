@@ -204,7 +204,7 @@ public final class SettingsActivity extends Activity {
     TextView brand = text(getString(R.string.ime_name).toUpperCase(java.util.Locale.ROOT), 16, INK, true);
     brand.setLetterSpacing(.04f);
     toolbar.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView version = text("v0.9", 12, SECONDARY, false);
+    TextView version = text("Alpha 1", 12, SECONDARY, false);
     version.setPadding(dp(10), dp(5), dp(10), dp(5));
     version.setBackground(shape(CARD, 8));
     toolbar.addView(version);
