@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacidad y advertencias de Android"</string>
     <string name="privacy_short">"Escritura local, dictado externo y permisos"</string>
     <string name="development">"En desarrollo"</string>
-    <string name="development_summary">"Aprendizaje y más funciones"</string>
+    <string name="development_summary">"Japonés, diseños nórdicos y más"</string>
     <string name="maintenance">"Mantenimiento"</string>
     <string name="maintenance_summary">"Historial y valores predeterminados"</string>
     <string name="autosaved">"Los cambios se guardan automáticamente"</string>
@@ -104,11 +104,10 @@
     <string name="import_font_note">"Importar archivo TTF u OTF"</string>
     <string name="pending_intro">"Estas funciones no están disponibles en esta versión"</string>
     <string name="learning">"Aprendizaje"</string>
-    <string name="learning_note">"Diccionario personal y predicción de la siguiente palabra"</string>
+    <string name="learning_note">"Aprender palabras nuevas automáticamente al escribir"</string>
     <string name="more_features">"Más funciones"</string>
-    <string name="gestures_note">"Escritura deslizando y gestos avanzados del cursor"</string>
-    <string name="extras">"Extras"</string>
-    <string name="extras_note">"Historial del portapapeles y mejoras en horizontal"</string>
+    <string name="layouts_note">"Diseños japonés y nórdicos (danés, sueco, noruego, islandés, finés)"</string>
+    <string name="history_note">"Historial de elementos copiados recientemente"</string>
     <string name="maintenance_intro">"Los ajustes y emojis recientes se guardan en este dispositivo"</string>
     <string name="history">"Historial"</string>
     <string name="clear_recent">"Borrar emojis recientes"</string>
@@ -200,7 +199,6 @@
     <string name="system">"Sistema"</string>
     <string name="emoji_button">"Botón de emojis"</string>
     <string name="emoji_symbols">"Símbolos"</string>
-    <string name="gestures">"Gestos"</string>
     <string name="licenses">"Licencias"</string>
     <string name="double_shift">"Doble Mayús"</string>
     <string name="offline">"Sin conexión"</string>

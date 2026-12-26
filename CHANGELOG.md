@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Alpha 3: the "In development" page lists only what is still missing.
 - Alpha 2: the version now comes from one place and goes up with every update.
 - Bottom corners setting (fits the phone by default) and a Duskwolf app icon.
 - App themes (Duskwolf, TwilightFox, Aurora, Silvermoon, Lo-Fi); APK named after the version.

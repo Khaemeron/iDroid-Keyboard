@@ -29,7 +29,7 @@
     <string name="privacy_title">"Prywatność i ostrzeżenia Androida"</string>
     <string name="privacy_short">"Lokalne pisanie, zewnętrzne dyktowanie i uprawnienia"</string>
     <string name="development">"W opracowaniu"</string>
-    <string name="development_summary">"Uczenie i dodatkowe funkcje"</string>
+    <string name="development_summary">"Japoński, układy nordyckie i więcej"</string>
     <string name="maintenance">"Konserwacja"</string>
     <string name="maintenance_summary">"Historia i ustawienia domyślne"</string>
     <string name="autosaved">"Zmiany są zapisywane automatycznie"</string>
@@ -104,11 +104,10 @@
     <string name="import_font_note">"Importuj plik TTF lub OTF"</string>
     <string name="pending_intro">"Te funkcje nie są dostępne w tej wersji"</string>
     <string name="learning">"Uczenie"</string>
-    <string name="learning_note">"Słownik osobisty i przewidywanie następnego słowa"</string>
+    <string name="learning_note">"Automatyczna nauka nowych słów podczas pisania"</string>
     <string name="more_features">"Więcej funkcji"</string>
-    <string name="gestures_note">"Pisanie gestami i rozszerzone gesty kursora"</string>
-    <string name="extras">"Dodatki"</string>
-    <string name="extras_note">"Historia schowka i dalsze ulepszenia trybu poziomego"</string>
+    <string name="layouts_note">"Układ japoński i nordyckie (duński, szwedzki, norweski, islandzki, fiński)"</string>
+    <string name="history_note">"Historia ostatnio skopiowanych elementów"</string>
     <string name="maintenance_intro">"Ustawienia i ostatnie emoji są przechowywane na urządzeniu"</string>
     <string name="history">"Historia"</string>
     <string name="clear_recent">"Wyczyść ostatnie emoji"</string>
@@ -200,7 +199,6 @@
     <string name="system">"Systemowa"</string>
     <string name="emoji_button">"Przycisk emoji"</string>
     <string name="emoji_symbols">"Symbole"</string>
-    <string name="gestures">"Gesty"</string>
     <string name="licenses">"Licencje"</string>
     <string name="double_shift">"Podwójny Shift"</string>
     <string name="offline">"Offline"</string>

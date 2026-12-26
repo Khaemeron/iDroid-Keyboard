@@ -847,8 +847,8 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.typing));
     row(getString(R.string.learning), "", getString(R.string.learning_note), null, false);
     section(getString(R.string.more_features));
-    row(getString(R.string.gestures), "", getString(R.string.gestures_note), null, false);
-    row(getString(R.string.extras), "", getString(R.string.extras_note), null, false);
+    row(getString(R.string.languages_layout), "", getString(R.string.layouts_note), null, false);
+    row(getString(R.string.clipboard), "", getString(R.string.history_note), null, false);
   }
 
   private void maintenance() {

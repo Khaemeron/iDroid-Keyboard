@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacidade e avisos do Android"</string>
     <string name="privacy_short">"Digitação local, ditado externo e permissões"</string>
     <string name="development">"Em desenvolvimento"</string>
-    <string name="development_summary">"Aprendizado e mais recursos"</string>
+    <string name="development_summary">"Japonês, layouts nórdicos e mais"</string>
     <string name="maintenance">"Manutenção"</string>
     <string name="maintenance_summary">"Histórico e padrões"</string>
     <string name="autosaved">"As alterações são salvas automaticamente"</string>
@@ -104,11 +104,10 @@
     <string name="import_font_note">"Importar arquivo TTF ou OTF"</string>
     <string name="pending_intro">"Estes recursos não estão disponíveis nesta versão"</string>
     <string name="learning">"Aprendizado"</string>
-    <string name="learning_note">"Dicionário pessoal e previsão da próxima palavra"</string>
+    <string name="learning_note">"Aprender palavras novas automaticamente ao digitar"</string>
     <string name="more_features">"Mais recursos"</string>
-    <string name="gestures_note">"Digitação por deslize e gestos avançados do cursor"</string>
-    <string name="extras">"Extras"</string>
-    <string name="extras_note">"Histórico da área de transferência e melhorias na horizontal"</string>
+    <string name="layouts_note">"Layouts japonês e nórdicos (dinamarquês, sueco, norueguês, islandês, finlandês)"</string>
+    <string name="history_note">"Histórico de itens copiados recentemente"</string>
     <string name="maintenance_intro">"Configurações e emojis recentes ficam neste dispositivo"</string>
     <string name="history">"Histórico"</string>
     <string name="clear_recent">"Limpar emojis recentes"</string>
@@ -200,7 +199,6 @@
     <string name="system">"Sistema"</string>
     <string name="emoji_button">"Botão de emojis"</string>
     <string name="emoji_symbols">"Símbolos"</string>
-    <string name="gestures">"Gestos"</string>
     <string name="licenses">"Licenças"</string>
     <string name="double_shift">"Shift duplo"</string>
     <string name="offline">"Offline"</string>

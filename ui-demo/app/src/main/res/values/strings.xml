@@ -39,7 +39,7 @@
     <string name="privacy_title">"Privacy and Android warnings"</string>
     <string name="privacy_short">"Local typing, external dictation and permissions"</string>
     <string name="development">"In development"</string>
-    <string name="development_summary">"Learning and more features"</string>
+    <string name="development_summary">"Japanese, Nordic layouts and more"</string>
     <string name="maintenance">"Maintenance"</string>
     <string name="maintenance_summary">"History and defaults"</string>
     <string name="autosaved">"Changes are saved automatically"</string>
@@ -114,11 +114,10 @@
     <string name="import_font_note">"Import a TTF or OTF file"</string>
     <string name="pending_intro">"These features are not available in this version"</string>
     <string name="learning">"Learning"</string>
-    <string name="learning_note">"Personal dictionary and next-word prediction"</string>
+    <string name="learning_note">"Learning new words automatically as you type"</string>
     <string name="more_features">"More features"</string>
-    <string name="gestures_note">"Swipe typing and extended cursor gestures"</string>
-    <string name="extras">"Extras"</string>
-    <string name="extras_note">"Clipboard history and further landscape improvements"</string>
+    <string name="layouts_note">"Japanese and Nordic layouts (Danish, Swedish, Norwegian, Icelandic, Finnish)"</string>
+    <string name="history_note">"A history of recently copied items"</string>
     <string name="maintenance_intro">"Settings and recent emoji are stored on this device"</string>
     <string name="history">"History"</string>
     <string name="clear_recent">"Clear recent emoji"</string>
@@ -210,7 +209,6 @@
     <string name="system">"System"</string>
     <string name="emoji_button">"Emoji button"</string>
     <string name="emoji_symbols">"Symbols"</string>
-    <string name="gestures">"Gestures"</string>
     <string name="licenses">"Licenses"</string>
     <string name="double_shift">"Double Shift"</string>
     <string name="offline">"Offline"</string>

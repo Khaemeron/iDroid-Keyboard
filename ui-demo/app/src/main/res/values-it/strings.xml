@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacy e avvisi Android"</string>
     <string name="privacy_short">"Digitazione locale, dettatura esterna e autorizzazioni"</string>
     <string name="development">"In sviluppo"</string>
-    <string name="development_summary">"Apprendimento e altre funzioni"</string>
+    <string name="development_summary">"Giapponese, layout nordici e altro"</string>
     <string name="maintenance">"Manutenzione"</string>
     <string name="maintenance_summary">"Cronologia e valori predefiniti"</string>
     <string name="autosaved">"Le modifiche vengono salvate automaticamente"</string>
@@ -104,11 +104,10 @@
     <string name="import_font_note">"Importa un file TTF o OTF"</string>
     <string name="pending_intro">"Queste funzioni non sono disponibili in questa versione"</string>
     <string name="learning">"Apprendimento"</string>
-    <string name="learning_note">"Dizionario personale e previsione della parola successiva"</string>
+    <string name="learning_note">"Imparare automaticamente nuove parole mentre scrivi"</string>
     <string name="more_features">"Altre funzioni"</string>
-    <string name="gestures_note">"Digitazione a scorrimento e gesti avanzati del cursore"</string>
-    <string name="extras">"Extra"</string>
-    <string name="extras_note">"Cronologia appunti e miglioramenti in orizzontale"</string>
+    <string name="layouts_note">"Layout giapponese e nordici (danese, svedese, norvegese, islandese, finlandese)"</string>
+    <string name="history_note">"Cronologia degli elementi copiati di recente"</string>
     <string name="maintenance_intro">"Impostazioni ed emoji recenti sono salvati sul dispositivo"</string>
     <string name="history">"Cronologia"</string>
     <string name="clear_recent">"Cancella emoji recenti"</string>
@@ -200,7 +199,6 @@
     <string name="system">"Sistema"</string>
     <string name="emoji_button">"Tasto emoji"</string>
     <string name="emoji_symbols">"Simboli"</string>
-    <string name="gestures">"Gesti"</string>
     <string name="licenses">"Licenze"</string>
     <string name="double_shift">"Doppio Shift"</string>
     <string name="offline">"Offline"</string>

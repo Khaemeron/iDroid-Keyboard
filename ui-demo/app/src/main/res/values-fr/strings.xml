@@ -29,7 +29,7 @@
     <string name="privacy_title">"Confidentialité et avertissements Android"</string>
     <string name="privacy_short">"Saisie locale, dictée externe et autorisations"</string>
     <string name="development">"En développement"</string>
-    <string name="development_summary">"Apprentissage et autres fonctions"</string>
+    <string name="development_summary">"Japonais, dispositions nordiques et plus"</string>
     <string name="maintenance">"Maintenance"</string>
     <string name="maintenance_summary">"Historique et valeurs par défaut"</string>
     <string name="autosaved">"Les modifications sont enregistrées automatiquement"</string>
@@ -104,11 +104,10 @@
     <string name="import_font_note">"Importer un fichier TTF ou OTF"</string>
     <string name="pending_intro">"Ces fonctions ne sont pas disponibles dans cette version"</string>
     <string name="learning">"Apprentissage"</string>
-    <string name="learning_note">"Dictionnaire personnel et prédiction du mot suivant"</string>
+    <string name="learning_note">"Apprendre automatiquement les nouveaux mots à la saisie"</string>
     <string name="more_features">"Autres fonctions"</string>
-    <string name="gestures_note">"Saisie par glissement et gestes de curseur étendus"</string>
-    <string name="extras">"Suppléments"</string>
-    <string name="extras_note">"Historique du presse-papiers et améliorations en paysage"</string>
+    <string name="layouts_note">"Dispositions japonaise et nordiques (danois, suédois, norvégien, islandais, finnois)"</string>
+    <string name="history_note">"Historique des éléments copiés récemment"</string>
     <string name="maintenance_intro">"Les réglages et emojis récents sont conservés sur cet appareil"</string>
     <string name="history">"Historique"</string>
     <string name="clear_recent">"Effacer les emojis récents"</string>
@@ -200,7 +199,6 @@
     <string name="system">"Système"</string>
     <string name="emoji_button">"Bouton emoji"</string>
     <string name="emoji_symbols">"Symboles"</string>
-    <string name="gestures">"Gestes"</string>
     <string name="licenses">"Licences"</string>
     <string name="double_shift">"Double Maj"</string>
     <string name="offline">"Hors ligne"</string>
