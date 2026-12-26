@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Alpha 5: hold or drag from 123 to pick a symbol in one slide. Holding 123 no longer changes the theme.
 - Alpha 4: word learning, clipboard history, Japanese kana input and Danish, Swedish, Norwegian, Finnish and Icelandic layouts (autocorrect dictionaries for Danish and Swedish).
 - Alpha 3: the "In development" page lists only what is still missing.
 - Alpha 2: the version now comes from one place and goes up with every update.

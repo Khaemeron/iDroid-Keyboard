@@ -1613,6 +1613,67 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
+  // Hold or drag from 123, lift on a symbol, and the letters come back.
+  private static final long SYMBOL_HOLD_MS = 220;
+  private static final float SYMBOL_DRAG = 40;
+  private boolean symbolArmed, symbolSliding;
+  private float slideX, slideY;
+
+  private void openSymbolSlide() {
+    if (!symbolArmed) return;
+    handler.removeCallbacksAndMessages(null);
+    symbolArmed = false;
+    symbolSliding = true;
+    longPressed = true;
+    page = "numbers";
+    pressed = null;
+    trace.clear();
+    trace.add(new float[] {slideX, slideY});
+    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+    updateDescription();
+    invalidate();
+  }
+
+  private void slideTo(float x, float y) {
+    trace.add(new float[] {x, y});
+    Key next = hit(x, y);
+    if (next != pressed) {
+      pressed = next;
+      pressShownAt = android.os.SystemClock.uptimeMillis();
+      // Passing over #+= or 123 flips between the two symbol pages without lifting.
+      if (next != null && (next.label.equals("#+=") || next.label.equals("123"))) {
+        page = next.label.equals("123") ? "numbers" : "symbols";
+        pressed = hit(x, y);
+        tap();
+      }
+    }
+    invalidate();
+  }
+
+  private void finishSymbolSlide() {
+    Key chosen = pressed;
+    symbolSliding = false;
+    pressed = null;
+    trace.clear();
+    if (chosen != null && (chosen.label.length() == 1 || chosen.label.equals("space"))) {
+      tap();
+      commit(chosen);
+    }
+    page = "letters";
+    updateDescription();
+    invalidate();
+  }
+
+  private void resetSymbolSlide() {
+    if (symbolSliding) {
+      page = "letters";
+      pressed = null;
+      trace.clear();
+    }
+    symbolArmed = false;
+    symbolSliding = false;
+  }
+
   private boolean swipeAllowed() {
     return imeMode && !privateEditor && !emojiSearch && !addressKeys && !split() && page.equals("letters")
         && settings.enabled("swipe", true);
@@ -1647,7 +1708,7 @@ public final class KeyboardProofView extends View {
   private final Path ribbon = new Path();
 
   private void drawTrace(Canvas c) {
-    if (!swiping || trace.size() < 2) return;
+    if ((!swiping && !symbolSliding) || trace.size() < 2) return;
     // Only the newest stretch of the path is shown, so the tail follows the finger.
     int first = trace.size() - 1;
     float length = 0;
@@ -1831,7 +1892,9 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
       if (popupKey != null) return true;
       handler.removeCallbacksAndMessages(null);
-      if (swiping) finishSwipe();
+      symbolArmed = false;
+      if (symbolSliding) finishSymbolSlide();
+      else if (swiping) finishSwipe();
       else if (pressed != null && !longPressed) commit(pressed);
       if (emojiDown) {
         emojiDown = false;
@@ -1938,6 +2001,7 @@ public final class KeyboardProofView extends View {
       pressed = hit(x, y);
       pressShownAt = android.os.SystemClock.uptimeMillis();
       longPressed = false;
+      resetSymbolSlide();
       spaceX = x;
       slidingText = pressed != null && pressed.label.length() == 1;
       endSwipe();
@@ -1962,7 +2026,12 @@ public final class KeyboardProofView extends View {
                 }
               },
               Math.max(450, settings.number("long_press", 360)));
-        else if (imeMode && (pressed.label.equals("123") || pressed.label.equals("ABC"))) {
+        else if (imeMode && pressed.label.equals("123") && page.equals("letters")) {
+          symbolArmed = true;
+          slideX = x;
+          slideY = y;
+          handler.postDelayed(this::openSymbolSlide, SYMBOL_HOLD_MS);
+        } else if (imeMode && pressed.label.equals("ABC")) {
           Key held = pressed;
           handler.postDelayed(
               () -> {
@@ -2004,6 +2073,11 @@ public final class KeyboardProofView extends View {
           output.undoDelete();
           tap();
         }
+        return true;
+      }
+      if (symbolArmed && Math.hypot(x - slideX, y - slideY) > SYMBOL_DRAG) openSymbolSlide();
+      if (symbolSliding) {
+        slideTo(x, y);
         return true;
       }
       if (swipeCandidate && popupKey == null) {
@@ -2076,6 +2150,14 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
+      symbolArmed = false;
+      if (symbolSliding) {
+        slideTo(x, y);
+        finishSymbolSlide();
+        activePointer = -1;
+        performClick();
+        return true;
+      }
       if (swiping) {
         finishSwipe();
         activePointer = -1;
@@ -2103,6 +2185,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
+      resetSymbolSlide();
       endSwipe();
       emojiDown = false;
       stripSlot = -1;
