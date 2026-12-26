@@ -264,4 +264,5 @@
     <string name="theme_signature">"Exclusivos"</string>
     <string name="type_to_test">"Escribe para probar las teclas…"</string>
     <string name="look">"Aspecto"</string>
+    <string name="app_theme">"Tema de la app"</string>
 </resources>

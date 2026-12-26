@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- App themes (Duskwolf, TwilightFox, Aurora, Silvermoon, Lo-Fi); APK named after the version.
 - Alpha 1: first official work-in-progress version of Duskwolf Keyboard.
 - Renamed to iDroid Keyboard.
 - OLED black, Glass and Material You themes; hold 123 or ABC to change theme.

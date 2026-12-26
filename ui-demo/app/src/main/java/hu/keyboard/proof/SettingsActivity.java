@@ -17,6 +17,7 @@ public final class SettingsActivity extends Activity {
   private int INK, SECONDARY, GROUND, RULE, ACCENT, CARD, RAISED, TRACK, RIPPLE;
   private boolean dark;
   private KeyboardSettings settings;
+  private AppStyle style;
   private LinearLayout content, group;
   private Typeface regular, medium;
   private String screen = "test", tab = "test";
@@ -78,8 +79,8 @@ public final class SettingsActivity extends Activity {
     if (color == CARD) {
       // Frosted card: a soft highlight at the top and a faint one-pixel edge.
       d.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-      d.setColors(new int[] {0xb8303442, 0x9c1b1e27});
-      d.setStroke(Math.max(1, dp(1)), 0x24ffffff);
+      d.setColors(new int[] {style.card, style.cardLow});
+      d.setStroke(Math.max(1, dp(1)), style.edge);
     } else d.setColor(color);
     d.setCornerRadius(dp(radius));
     return d;
@@ -122,44 +123,17 @@ public final class SettingsActivity extends Activity {
   }
 
   private void palette() {
+    style = AppStyle.of(settings.text("app_theme", "dusk"));
     dark = true;
-    INK = 0xfff2f3f7;
-    SECONDARY = 0xff9aa0ad;
-    GROUND = 0xff0d0e12;
+    INK = style.ink;
+    SECONDARY = style.secondary;
+    GROUND = style.ground;
     RULE = 0x1affffff;
-    ACCENT = 0xffff9466;
+    ACCENT = style.accent;
     CARD = 0xff1a1c24;
     RAISED = 0x33ffffff;
-    TRACK = 0xffe9784b;
+    TRACK = style.track;
     RIPPLE = 0x2affffff;
-  }
-
-  /** Charcoal with warm and cool dusk light, a little see-through so the wallpaper tints it. */
-  private Drawable night() {
-    return new Drawable() {
-      private final Paint p = new Paint();
-
-      @Override public void draw(Canvas c) {
-        int w = getBounds().width(), h = getBounds().height();
-        c.drawColor(0xec0d0e12, PorterDuff.Mode.SRC);
-        glow(c, w * .95f, h * .16f, w * .8f, 0x38ff8a50);
-        glow(c, 0, h * .42f, w * .75f, 0x26567cd6);
-        glow(c, w * .7f, h, w * .9f, 0x1cff6a3d);
-      }
-
-      private void glow(Canvas c, float x, float y, float r, int color) {
-        p.setShader(new RadialGradient(x, y, r, color, color & 0x00ffffff, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y, r, p);
-      }
-
-      @Override public void setAlpha(int alpha) {}
-
-      @Override public void setColorFilter(ColorFilter filter) {}
-
-      @Override public int getOpacity() {
-        return PixelFormat.TRANSLUCENT;
-      }
-    };
   }
 
   private void build() {
@@ -168,7 +142,7 @@ public final class SettingsActivity extends Activity {
     getWindow().setFormat(PixelFormat.TRANSLUCENT);
     getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     LinearLayout shell = column();
-    shell.setBackground(night());
+    shell.setBackground(style.backdrop());
     setContentView(shell);
     shell.setOnApplyWindowInsetsListener(
         (v, insets) -> {
@@ -203,6 +177,7 @@ public final class SettingsActivity extends Activity {
     }
     TextView brand = text(getString(R.string.ime_name).toUpperCase(java.util.Locale.ROOT), 16, INK, true);
     brand.setLetterSpacing(.04f);
+    moonGlow(brand);
     toolbar.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
     TextView version = text("Alpha 1", 12, SECONDARY, false);
     version.setPadding(dp(10), dp(5), dp(10), dp(5));
@@ -265,6 +240,7 @@ public final class SettingsActivity extends Activity {
 
   private void heading(String title, String description) {
     addText(content, title, 28, INK, true, 4, 12);
+    moonGlow((TextView) content.getChildAt(content.getChildCount() - 1));
     if (!description.isEmpty()) addText(content, description, 14, SECONDARY, false, 0, 24);
   }
 
@@ -322,7 +298,7 @@ public final class SettingsActivity extends Activity {
 
   private void navigation(LinearLayout shell) {
     LinearLayout bar = new LinearLayout(this);
-    bar.setBackgroundColor(0xb314161d);
+    bar.setBackgroundColor(style.bar);
     bar.setPadding(dp(8), dp(6), dp(8), dp(6));
     String[] pages = {"test", "look", "keys", "system"};
     int[] labels = {R.string.tab_test, R.string.look, R.string.typing, R.string.tab_system};
@@ -332,7 +308,7 @@ public final class SettingsActivity extends Activity {
       LinearLayout item = column();
       item.setGravity(Gravity.CENTER_HORIZONTAL);
       item.setPadding(0, dp(6), 0, dp(6));
-      item.setBackground(press(on ? 0x2eff9466 : 0, 16));
+      item.setBackground(press(on ? ACCENT & 0x00ffffff | 0x2e000000 : 0, 16));
       Icon icon = new Icon(page);
       icon.tint = on ? ACCENT : SECONDARY;
       item.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
@@ -501,8 +477,48 @@ public final class SettingsActivity extends Activity {
     if (ids.length % 2 == 1) pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
   }
 
+  /** Silvermoon's white text shines a little. */
+  private void moonGlow(TextView view) {
+    if (style.id.equals("silvermoon")) view.setShadowLayer(dp(8), 0, 0, 0xb0dfe8ff);
+  }
+
+  private void appThemes() {
+    addText(content, getString(R.string.app_theme), 14, ACCENT, true, 4, 10);
+    LinearLayout row = new LinearLayout(this);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+    lp.setMargins(-dp(3), 0, -dp(3), 0);
+    content.addView(row, lp);
+    for (String id : AppStyle.IDS) {
+      boolean on = id.equals(style.id);
+      LinearLayout cell = column();
+      cell.setGravity(Gravity.CENTER_HORIZONTAL);
+      cell.setPadding(dp(3), 0, dp(3), 0);
+      AppStyle option = AppStyle.of(id);
+      View swatch = new View(this);
+      swatch.setBackground(option.backdrop());
+      GradientDrawable ring = new GradientDrawable();
+      ring.setStroke(dp(on ? 2 : 1), on ? option.accent : 0x33ffffff);
+      swatch.setForeground(ring);
+      cell.addView(swatch, new LinearLayout.LayoutParams(-1, dp(96)));
+      TextView name = text(AppStyle.name(id), 11, on ? ACCENT : INK, on);
+      name.setGravity(Gravity.CENTER_HORIZONTAL);
+      name.setPadding(0, dp(6), 0, dp(4));
+      cell.addView(name, new LinearLayout.LayoutParams(-1, -2));
+      cell.setContentDescription(AppStyle.name(id));
+      cell.setSelected(on);
+      cell.setFocusable(true);
+      cell.setOnClickListener(v -> {
+        settings.prefs.edit().putString("app_theme", id).apply();
+        scrollPosition = scroll.getScrollY();
+        build();
+      });
+      row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+    }
+  }
+
   private void look() {
     heading(getString(R.string.look), "");
+    appThemes();
     themes(getString(R.string.theme_basic), KeyboardSettings.BASIC_THEMES);
     themes(getString(R.string.theme_signature), KeyboardSettings.SIGNATURE_THEMES);
     section(getString(R.string.keyboard));

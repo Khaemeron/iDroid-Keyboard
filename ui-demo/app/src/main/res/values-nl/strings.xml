@@ -264,4 +264,5 @@
     <string name="theme_signature">"Speciaal"</string>
     <string name="type_to_test">"Typ om de toetsen te testen…"</string>
     <string name="look">"Uiterlijk"</string>
+    <string name="app_theme">"App-thema"</string>
 </resources>
