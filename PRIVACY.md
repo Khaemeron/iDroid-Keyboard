@@ -56,7 +56,12 @@ plain text. The clipboard reader is not called while the offer is disabled, the
 input view is hidden, or the editor is a password/no-learning field. Pending offers
 are dropped on hiding the keyboard or revoking eligibility, and expire after 90
 seconds. A sensitive-marked clipboard clears the previous offer. The application
-does not keep a clipboard-history database. Text you explicitly pin (at most four
+also keeps a clipboard history, on by default: up to six copied texts of at most 2000
+characters for one hour, in private app preferences. Text marked sensitive, or copied
+while a password or no-learning field is focused, is not recorded. Turning the setting
+off removes the history. Words the dictionary does not know are counted while you type
+and remembered after three uses (at most 500 per language); this can also be turned off
+and erased in settings. Private fields are never learned from. Text you explicitly pin (at most four
 items, never text marked sensitive) and per-app number-row and auto-capitalization
 choices, keyed by package name, are kept in private app preferences until removed.
 Clips marked sensitive are cleared from the system clipboard after one minute

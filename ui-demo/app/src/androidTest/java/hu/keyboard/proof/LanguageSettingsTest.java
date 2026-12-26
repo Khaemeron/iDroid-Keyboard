@@ -22,7 +22,7 @@ public final class LanguageSettingsTest {
   public void everyInterfaceLocaleLoadsItsOwnResourcesAndFormatsArguments() {
     String[] titles = {"Settings", "Beállítások", "Einstellungen", "Réglages", "Ajustes",
         "Impostazioni", "Configurações", "Ustawienia", "Instellingen"};
-    for (int i = 0; i < Languages.ALL.size(); i++) {
+    for (int i = 0; i < Languages.INTERFACE.size(); i++) {
       Configuration config = new Configuration(target.getResources().getConfiguration());
       config.setLocales(LocaleList.forLanguageTags(Languages.ALL.get(i).speech()));
       Context localized = target.createConfigurationContext(config);
@@ -47,7 +47,7 @@ public final class LanguageSettingsTest {
     String component = new ComponentName(target, KeyboardService.class).flattenToShortString();
     InputMethodInfo keyboard = target.getSystemService(InputMethodManager.class).getInputMethodList()
         .stream().filter(info -> info.getId().equals(component)).findFirst().orElseThrow();
-    assertEquals(9, keyboard.getSubtypeCount());
+    assertEquals(15, keyboard.getSubtypeCount());
     Set<String> actual = new HashSet<>();
     for (int i = 0; i < keyboard.getSubtypeCount(); i++) {
       InputMethodSubtype subtype = keyboard.getSubtypeAt(i);
@@ -64,6 +64,7 @@ public final class LanguageSettingsTest {
     for (int i = 0; i < interfaces.size(); i++) interfaceCodes.add(interfaces.get(i).getLanguage());
     Set<String> typingCodes = new HashSet<>();
     for (Languages.Language language : Languages.ALL) typingCodes.add(language.code());
+    typingCodes.removeAll(Set.of("da", "sv", "nb", "fi", "is", "ja"));
     assertEquals(typingCodes, interfaceCodes);
   }
 
@@ -116,6 +117,7 @@ public final class LanguageSettingsTest {
       KeyboardSettings settings = new KeyboardSettings(isolated);
       for (int i = 0; i < Languages.ALL.size(); i++) {
         Languages.Language language = Languages.ALL.get(i);
+        if (!language.hasDictionary()) continue;
         prefs.edit().putString("language", language.code()).commit();
         assertEquals(language.layouts().get(0), settings.layout());
         try (var dictionary = target.getAssets().open("dictionaries/" + language.code() + ".dict")) {

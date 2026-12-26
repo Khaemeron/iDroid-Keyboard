@@ -50,6 +50,12 @@ final class CompositionSession {
   private long generation;
   private Listener listener = value -> {};
   private java.util.function.Function<String, List<String>> completer = prefix -> List.of();
+  private Consumer<String> learner = word -> {};
+
+  /** Told about words the user kept that the dictionary does not know. */
+  void setLearner(Consumer<String> value) {
+    learner = value;
+  }
   // Words the user restored after a correction; left alone until the next field. Never stored.
   private final Set<String> rejected = new HashSet<>();
 
@@ -277,6 +283,8 @@ final class CompositionSession {
   private void boundary(String separator) {
     String original = word.toString(), correction = correction();
     String replacement = correction == null ? original : correction;
+    if (correction == null && !separator.isEmpty() && ready != null && !ready.originalKnown())
+      learner.accept(original);
     editor.commit(replacement + separator);
     editor.finish();
     clearWord();
@@ -312,6 +320,7 @@ final class CompositionSession {
           && editor.deleteBefore(suffix.length())) {
         editor.commit(original);
         rejected.add(original.toLowerCase(Locale.ROOT));
+        learner.accept(original);
         blocked = true;
         return true;
       }

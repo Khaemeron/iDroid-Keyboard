@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacy en Android-waarschuwingen"</string>
     <string name="privacy_short">"Lokaal typen, extern dicteren en machtigingen"</string>
     <string name="development">"In ontwikkeling"</string>
-    <string name="development_summary">"Japans, Scandinavische indelingen en meer"</string>
+    <string name="development_summary">"Kanji en meer Noordse autocorrectie"</string>
     <string name="maintenance">"Onderhoud"</string>
     <string name="maintenance_summary">"Geschiedenis en standaardwaarden"</string>
     <string name="autosaved">"Wijzigingen worden automatisch opgeslagen"</string>
@@ -41,7 +41,7 @@
     <string name="suggestion_strip">"Suggestiebalk"</string>
     <string name="show_suggestions">"Suggesties boven toetsen tonen"</string>
     <string name="offer_clipboard">"Gekopieerde tekst aanbieden"</string>
-    <string name="suggestions_note">"Tik op een suggestie om die met een spatie in te voegen. Indien ingeschakeld kan geschikte gekopieerde tekst 90 seconden worden geplakt. Er wordt geen klembordgeschiedenis bewaard."</string>
+    <string name="suggestions_note">"Tik op een suggestie om die met een spatie in te voegen. Indien ingeschakeld kan geschikte gekopieerde tekst 90 seconden worden geplakt. Klembordgeschiedenis is een aparte instelling."</string>
     <string name="autocorrection">"Autocorrectie"</string>
     <string name="conservative_correction">"Voorzichtige woordcorrectie"</string>
     <string name="correction_note">"Corrigeert bij een spatie of leesteken. De eerste Backspace herstelt het oorspronkelijke woord. Uitgeschakeld in wachtwoord-, e-mail-, URL- en privévelden. Geen leren of typgeschiedenis."</string>
@@ -103,11 +103,6 @@
     <string name="custom">"Aangepast"</string>
     <string name="import_font_note">"TTF- of OTF-bestand importeren"</string>
     <string name="pending_intro">"Deze functies zijn niet beschikbaar in deze versie"</string>
-    <string name="learning">"Leren"</string>
-    <string name="learning_note">"Nieuwe woorden automatisch leren tijdens het typen"</string>
-    <string name="more_features">"Meer functies"</string>
-    <string name="layouts_note">"Japanse en Noordse indelingen (Deens, Zweeds, Noors, IJslands, Fins)"</string>
-    <string name="history_note">"Geschiedenis van onlangs gekopieerde items"</string>
     <string name="maintenance_intro">"Instellingen en recente emoji worden op dit apparaat bewaard"</string>
     <string name="history">"Geschiedenis"</string>
     <string name="clear_recent">"Recente emoji wissen"</string>
@@ -267,4 +262,12 @@
     <string name="corners_fit">"Aanpassen aan mijn telefoon"</string>
     <string name="corners_slight">"Licht afgerond"</string>
     <string name="corners_round">"Afgerond"</string>
+    <string name="learn_words">"Nieuwe woorden leren"</string>
+    <string name="forget_learned">"Geleerde woorden vergeten"</string>
+    <string name="learned_forgotten">"Geleerde woorden vergeten"</string>
+    <string name="clipboard_history">"Klembordgeschiedenis"</string>
+    <string name="clipboard_history_note">"Bewaart maximaal 6 gekopieerde teksten een uur lang op dit apparaat. Als gevoelig gemarkeerde tekst wordt overgeslagen. Te openen via Hulpmiddelen."</string>
+    <string name="clear_history">"Geschiedenis wissen"</string>
+    <string name="kanji_note">"Omzetting naar kanji"</string>
+    <string name="nordic_note">"Autocorrectie (indelingen werken al)"</string>
 </resources>

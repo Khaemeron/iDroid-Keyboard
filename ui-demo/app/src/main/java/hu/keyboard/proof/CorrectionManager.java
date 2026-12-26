@@ -39,6 +39,14 @@ final class CorrectionManager implements AutoCloseable {
       Consumer<CompositionSession.Result> callback) {
     long token = latest.incrementAndGet();
     if (closed) return;
+    Languages.Language known = Languages.get(language);
+    if (known != null && !known.hasDictionary()) {
+      main.post(() -> {
+        if (!closed && token == latest.get())
+          callback.accept(new CompositionSession.Result(false, List.of()));
+      });
+      return;
+    }
     worker.execute(
         () -> {
           if (closed || token != latest.get()) return;

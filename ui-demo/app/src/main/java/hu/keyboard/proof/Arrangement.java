@@ -69,10 +69,13 @@ final class Arrangement {
       a.row(r, landscape);
       List<String> labels = rows.get(r);
       int n = labels.size(), half = Math.min(5, (n + 1) / 2);
-      float offset = r == 2 ? 1.5f * pitch : n % 2 == 1 ? pitch / 2 : 0;
+      // Eleven or more letters (Nordic boards) share none: five on the left, the rest on the right.
+      boolean wideRow = n > 10;
+      int rest = wideRow ? n - half : half;
+      float offset = r == 2 ? 1.5f * pitch : n % 2 == 1 && !wideRow ? pitch / 2 : 0;
       for (int i = 0; i < half; i++) a.add(labels.get(i), margin + offset + i * pitch, key);
-      float right = W - margin - offset - (half * pitch - gap);
-      for (int i = 0; i < half; i++) a.add(labels.get(n - half + i), right + i * pitch, key);
+      float right = W - margin - (wideRow ? 0 : offset) - (rest * pitch - gap);
+      for (int i = 0; i < rest; i++) a.add(labels.get(n - rest + i), right + i * pitch, key);
     }
     a.row(2, landscape);
     a.add(side, margin, wide);

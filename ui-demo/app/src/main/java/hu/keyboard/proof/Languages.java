@@ -19,6 +19,19 @@ final class Languages {
    */
   record Language(
       String code, String name, String speech, List<String> layouts, String extra, String accents) {
+    /** Extra letter keys for row 0, 1 or 2. {@code extra} is "middle" or "top|middle|bottom". */
+    String extra(int row) {
+      if (extra == null) return "";
+      String[] rows = extra.split("\\|", -1);
+      if (rows.length == 1) return row == 1 ? rows[0] : "";
+      return rows[row];
+    }
+
+    /** Whether an autocorrect dictionary ships for this language. */
+    boolean hasDictionary() {
+      return !List.of("nb", "fi", "is", "ja").contains(code);
+    }
+
     Locale locale() {
       return Locale.forLanguageTag(code);
     }
@@ -131,7 +144,46 @@ final class Languages {
               "nl-NL",
               List.of("QWERTY", "AZERTY"),
               null,
-              "A ÁÄÀÂÃÅĀÆ|E ËÉÈÊĘĖĒ|I ÏÍÌÎĮĪ|O ÖÓÒÔÕØŌŒ|U ÜÚÙÛŪ|C ÇĆČ|N ÑŃ"));
+              "A ÁÄÀÂÃÅĀÆ|E ËÉÈÊĘĖĒ|I ÏÍÌÎĮĪ|O ÖÓÒÔÕØŌŒ|U ÜÚÙÛŪ|C ÇĆČ|N ÑŃ"),
+          new Language(
+              "da",
+              "Dansk",
+              "da-DK",
+              List.of("QWERTY"),
+              "Å|ÆØ|",
+              "A ÁÀÂÄÃĀ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÖÕ|U ÚÙÛÜ|Y ÝŸ"),
+          new Language(
+              "sv",
+              "Svenska",
+              "sv-SE",
+              List.of("QWERTY"),
+              "Å|ÖÄ|",
+              "A ÁÀÂÃĀÆ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÕØŒ|U ÚÙÛÜ|Y ÝŸ"),
+          new Language(
+              "nb",
+              "Norsk",
+              "nb-NO",
+              List.of("QWERTY"),
+              "Å|ØÆ|",
+              "A ÁÀÂÄÃĀ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÖÕ|U ÚÙÛÜ"),
+          new Language(
+              "fi",
+              "Suomi",
+              "fi-FI",
+              List.of("QWERTY"),
+              "Å|ÖÄ|",
+              "A ÁÀÂÃĀÆ|E ÉÈÊËĒ|O ÓÒÔÕØŒ|S ŠŚß|Z ŽŹŻ"),
+          new Language(
+              "is",
+              "Íslenska",
+              "is-IS",
+              List.of("QWERTY"),
+              "Ð|ÆÖ|Þ",
+              "A Á|E ÉË|I Í|O Ó|U Ú|Y Ý|D Ð"),
+          new Language("ja", "日本語 (ローマ字)", "ja-JP", List.of("QWERTY"), null, ""));
+
+  /** The first nine also have a translated interface. */
+  static final List<Language> INTERFACE = ALL.subList(0, 9);
 
   private Languages() {}
 

@@ -29,7 +29,7 @@
     <string name="privacy_title">"Adatvédelem és Android-figyelmeztetések"</string>
     <string name="privacy_short">"Helyi gépelés, külső diktálás és engedélyek"</string>
     <string name="development">"Fejlesztés alatt"</string>
-    <string name="development_summary">"Japán, északi kiosztások és egyebek"</string>
+    <string name="development_summary">"Kandzsi és további északi javítás"</string>
     <string name="maintenance">"Karbantartás"</string>
     <string name="maintenance_summary">"Előzmények és alapbeállítások"</string>
     <string name="autosaved">"A változtatások automatikusan mentődnek"</string>
@@ -41,7 +41,7 @@
     <string name="suggestion_strip">"Javaslatsáv"</string>
     <string name="show_suggestions">"Javaslatok a billentyűk felett"</string>
     <string name="offer_clipboard">"Másolt szöveg felajánlása"</string>
-    <string name="suggestions_note">"A sáv akkor jelenik meg, ha a mezőben már van szöveg: bal oldalon a beírt szó, középen a javítás vagy a legjobb találat, jobbra egy további szó. Koppintásra a szó szóközzel együtt bekerül. Bekapcsolt felajánlásnál a frissen másolt szöveg 90 másodpercig a sávból is beilleszthető; a billentyűzet nem menti el."</string>
+    <string name="suggestions_note">"Koppintásra a javaslat szóközzel együtt bekerül. Bekapcsolt felajánlásnál a frissen másolt szöveg 90 másodpercig beilleszthető. A vágólapelőzmények külön beállítás."</string>
     <string name="autocorrection">"Automatikus javítás"</string>
     <string name="conservative_correction">"Óvatos szójavítás"</string>
     <string name="correction_note">"Szóköznél vagy írásjelnél javít; a sávban kiemelt szó kerül be. Az első törlés visszaállítja az eredeti szót. Jelszó-, e-mail- és webcímmezőben, illetve privát bevitelnél kikapcsol. Nem tanul és nem ment beírt szöveget."</string>
@@ -103,11 +103,6 @@
     <string name="custom">"Saját"</string>
     <string name="import_font_note">"TTF vagy OTF fájl importálása"</string>
     <string name="pending_intro">"Ezek a funkciók ebben a verzióban még nem használhatók"</string>
-    <string name="learning">"Tanulás"</string>
-    <string name="learning_note">"Új szavak automatikus tanulása gépelés közben"</string>
-    <string name="more_features">"További funkciók"</string>
-    <string name="layouts_note">"Japán és északi kiosztások (dán, svéd, norvég, izlandi, finn)"</string>
-    <string name="history_note">"A nemrég másolt elemek előzményei"</string>
     <string name="maintenance_intro">"A beállításokat és az emoji-előzményeket helyben tároljuk"</string>
     <string name="history">"Előzmények"</string>
     <string name="clear_recent">"Legutóbbi emojik törlése"</string>
@@ -267,4 +262,12 @@
     <string name="corners_fit">"Igazodjon a telefonhoz"</string>
     <string name="corners_slight">"Enyhén lekerekített"</string>
     <string name="corners_round">"Lekerekített"</string>
+    <string name="learn_words">"Új szavak tanulása"</string>
+    <string name="forget_learned">"Tanult szavak elfelejtése"</string>
+    <string name="learned_forgotten">"A tanult szavak törölve"</string>
+    <string name="clipboard_history">"Vágólapelőzmények"</string>
+    <string name="clipboard_history_note">"Legfeljebb 6 másolt szöveget őriz egy óráig ezen az eszközön. Az érzékenynek jelölt szöveg kimarad. Az Eszközök közül nyitható."</string>
+    <string name="clear_history">"Előzmények törlése"</string>
+    <string name="kanji_note">"Kandzsi átalakítás"</string>
+    <string name="nordic_note">"Automatikus javítás (a kiosztások már működnek)"</string>
 </resources>

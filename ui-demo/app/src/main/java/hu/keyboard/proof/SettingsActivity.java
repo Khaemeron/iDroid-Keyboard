@@ -631,11 +631,11 @@ public final class SettingsActivity extends Activity {
     android.os.LocaleList selected = manager.getApplicationLocales();
     java.util.List<String> names = new java.util.ArrayList<>();
     names.add(getString(R.string.follow_system));
-    names.addAll(java.util.Arrays.asList(languageNames()));
+    names.addAll(Languages.INTERFACE.stream().map(Languages.Language::name).collect(java.util.stream.Collectors.toList()));
     int current = 0;
     if (!selected.isEmpty()) {
       Languages.Language language = Languages.forLocale(selected.get(0).toLanguageTag());
-      if (language != null) current = Languages.ALL.indexOf(language) + 1;
+      if (Languages.INTERFACE.contains(language)) current = Languages.ALL.indexOf(language) + 1;
     }
     final int chosen = current;
     row(getString(R.string.interface_language), names.get(current), "", () ->
@@ -676,6 +676,11 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.key_hints), "key_hints", false);
     toggle(getString(R.string.high_refresh), "high_refresh", true);
     row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
+    toggle(getString(R.string.learn_words), "learn_words", true);
+    row(getString(R.string.forget_learned), "", "", this::forgetLearned, false);
+    toggle(getString(R.string.clipboard_history), "clipboard_history", true);
+    note(getString(R.string.clipboard_history_note));
+    section(getString(R.string.text));
     toggle(getString(R.string.autocomplete), "autocomplete", true);
     toggle(getString(R.string.clear_sensitive), "clear_sensitive", true);
     toggle(getString(R.string.auto_replace), "auto_replace", true);
@@ -758,6 +763,14 @@ public final class SettingsActivity extends Activity {
         "ms",
         getString(R.string.shift_delay_note));
     note(getString(R.string.instant_keys));
+  }
+
+  private void forgetLearned() {
+    android.content.SharedPreferences.Editor edit = settings.prefs.edit();
+    for (String key : settings.prefs.getAll().keySet())
+      if (key.startsWith("learned_")) edit.remove(key);
+    edit.apply();
+    Toast.makeText(this, R.string.learned_forgotten, Toast.LENGTH_SHORT).show();
   }
 
   private void editWords() {
@@ -844,11 +857,9 @@ public final class SettingsActivity extends Activity {
 
   private void pending() {
     heading(getString(R.string.development), getString(R.string.pending_intro));
-    section(getString(R.string.typing));
-    row(getString(R.string.learning), "", getString(R.string.learning_note), null, false);
-    section(getString(R.string.more_features));
-    row(getString(R.string.languages_layout), "", getString(R.string.layouts_note), null, false);
-    row(getString(R.string.clipboard), "", getString(R.string.history_note), null, false);
+    section(getString(R.string.languages_layout));
+    row("日本語", "", getString(R.string.kanji_note), null, false);
+    row("Norsk · Suomi · Íslenska", "", getString(R.string.nordic_note), null, false);
   }
 
   private void maintenance() {

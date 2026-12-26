@@ -38,7 +38,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   // Words wiped by Backspace, newest first, kept only while this field is open.
   private final java.util.ArrayDeque<String> wiped = new java.util.ArrayDeque<>();
   private static final long DOUBLE_SPACE_MS = 700;
-  private final ClipboardManager.OnPrimaryClipChangedListener clipListener = this::clipChanged;
+  private final ClipboardManager.OnPrimaryClipChangedListener clipListener = this::clipCopied;
   private Dictation dictation;
   private final java.util.function.Consumer<Boolean> blurListener = enabled -> applyWindowTheme();
   // Decided when dictation starts: the space and capital the recognized text needs here.
@@ -117,11 +117,23 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                   y,
                   callback);
             });
+    composition.setLearner(
+        word -> {
+          if (!settings.enabled("learn_words", true)) return;
+          String key = learnedKey(), before = settings.text(key, "");
+          String after = LearnedWords.add(before, word);
+          if (!after.equals(before)) {
+            settings.prefs.edit().putString(key, after).apply();
+            composition.setPersonal(personalWords());
+          }
+        });
     composition.setCompleter(
         prefix -> {
           if (prefix.length() < 2 || !settings.enabled("autocomplete", true)) return java.util.List.of();
           java.util.List<String> found = new java.util.ArrayList<>();
-          for (String word : myWords())
+          java.util.List<String> own = new java.util.ArrayList<>(myWords());
+          own.addAll(learnedWords());
+          for (String word : own)
             if (word.length() > prefix.length()
                 && word.regionMatches(true, 0, prefix, 0, prefix.length())) found.add(word);
           SwipeDecoder words = SwipeDecoder.get(this, settings.language());
@@ -215,6 +227,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     endDictation();
     query = "";
     swiped = null;
+    kana.clear();
     forgetWiped();
     searching = false;
     popupVisible = false;
@@ -395,7 +408,25 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
   }
 
+  /** A new copy: remember it, unless it is marked sensitive or came from a private field. */
+  private void clipCopied() {
+    EditorInfo info = getCurrentInputEditorInfo();
+    if (settings.enabled("clipboard_history", true)
+        && !(inputViewActive && info != null && privateEditor(info))) {
+      String text = readClipboardText();
+      if (text != null)
+        settings.prefs.edit().putString("clip_history",
+            ClipHistory.add(settings.text("clip_history", ""), text, System.currentTimeMillis()))
+            .apply();
+    }
+    clipChanged();
+  }
+
   private void clipChanged() {
+    String history = settings.text("clip_history", "");
+    String kept = settings.enabled("clipboard_history", true)
+        ? ClipHistory.prune(history, System.currentTimeMillis()) : "";
+    if (!kept.equals(history)) settings.prefs.edit().putString("clip_history", kept).apply();
     scheduleClipClear();
     clipboardOffer.refresh(clipboardAllowed(), SystemClock.elapsedRealtime(), this::readClipboardText);
     refreshStrip();
@@ -509,11 +540,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private boolean correctionAllowed(EditorInfo info) {
     composition.setAutocorrect(settings.enabled("autocorrect", true));
     composition.setStrong(settings.enabled("strong_correct", true));
-    java.util.Set<String> mine = new java.util.HashSet<>();
-    for (String word : myWords()) mine.add(word.toLowerCase(java.util.Locale.ROOT));
-    composition.setPersonal(mine);
+    composition.setPersonal(personalWords());
     if (info == null
         || searching
+        || settings.language().equals("ja")
         || isSensitive(info)
         || !(settings.enabled("autocorrect", true) || stripEnabled())) return false;
     if ((info.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0) return false;
@@ -530,6 +560,14 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
     super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
     if (composition != null) composition.selectionChanged(newStart, newEnd, candidatesEnd);
+    // The cursor left the kana being composed, or the app dropped it: keep what is there.
+    if (kana.composing()
+        && (candidatesEnd < 0 || newStart != newEnd || newEnd != candidatesEnd)) {
+      InputConnection ic = getCurrentInputConnection();
+      if (ic != null) ic.finishComposingText();
+      kana.clear();
+      shown = CompositionSession.Suggestions.NONE;
+    }
     if (composition != null) updatePredictions(newStart == newEnd);
     updateShift();
     refreshStrip();
@@ -551,6 +589,20 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       swiped = null;
     }
     if (!wiped.isEmpty()) forgetWiped();
+    if (kanaAllowed()) {
+      InputConnection ic = getCurrentInputConnection();
+      if (Kana.accepts(value)) {
+        kana.type(value);
+        showKana();
+        return;
+      }
+      // Space only confirms while composing; other punctuation follows the kana.
+      if (commitKana(null) && value.equals(" ")) return;
+      if (ic != null && (value.equals(".") || value.equals(","))) {
+        ic.commitText(value.equals(".") ? "。" : "、", 1);
+        return;
+      }
+    }
     if (!value.codePoints().allMatch(Character::isLetterOrDigit) && !value.equals("'")) replaceShortcut(value);
     if (value.equals(" ") && doubleSpacePeriod()) return;
     composition.type(value, x, y);
@@ -566,6 +618,57 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     for (String line : settings.text("my_words", "").split("\n"))
       if (!line.isBlank()) words.add(line.trim());
     return words;
+  }
+
+  private String learnedKey() {
+    return "learned_" + settings.language();
+  }
+
+  private java.util.List<String> learnedWords() {
+    return settings.enabled("learn_words", true)
+        ? LearnedWords.known(settings.text(learnedKey(), "")) : java.util.List.of();
+  }
+
+  private java.util.Set<String> personalWords() {
+    java.util.Set<String> words = new java.util.HashSet<>();
+    for (String word : myWords()) words.add(word.toLowerCase(java.util.Locale.ROOT));
+    for (String word : learnedWords()) words.add(word.toLowerCase(java.util.Locale.ROOT));
+    return words;
+  }
+
+  private final Kana kana = new Kana();
+
+  /** Japanese composes in ordinary text fields only. */
+  private boolean kanaAllowed() {
+    EditorInfo info = getCurrentInputEditorInfo();
+    if (info == null || sensitive || searching || !settings.language().equals("ja")
+        || email(info) || (info.inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT)
+      return false;
+    return (info.inputType & InputType.TYPE_MASK_VARIATION) != InputType.TYPE_TEXT_VARIATION_URI;
+  }
+
+  private void showKana() {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null) return;
+    ic.setComposingText(kana.shown(), 1);
+    if (!kana.composing()) ic.finishComposingText();
+    String result = kana.result();
+    shown = kana.composing()
+        ? new CompositionSession.Suggestions(result, null, java.util.List.of(Kana.katakana(result)))
+        : CompositionSession.Suggestions.NONE;
+    refreshStrip();
+  }
+
+  /** Puts the composed kana (or the chosen reading) into the field. */
+  private boolean commitKana(String chosen) {
+    if (!kana.composing()) return false;
+    String text = chosen != null ? chosen : kana.result();
+    kana.clear();
+    shown = CompositionSession.Suggestions.NONE;
+    InputConnection ic = getCurrentInputConnection();
+    if (ic != null) ic.commitText(text, 1);
+    refreshStrip();
+    return true;
   }
 
   private java.util.List<String> swipeOthers = java.util.List.of();
@@ -832,6 +935,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void text(String value) {
+    commitKana(null);
     endDictation();
     if (searching) {
       query += value;
@@ -855,6 +959,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
     InputConnection ic = getCurrentInputConnection();
     if (ic == null) return;
+    if (kana.composing()) {
+      kana.delete();
+      showKana();
+      return;
+    }
     CharSequence selected = ic.getSelectedText(0);
     if (selected != null && selected.length() > 0) {
       composition.finish();
@@ -890,6 +999,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void deleteWord() {
     endDictation();
+    commitKana(null);
     InputConnection ic = getCurrentInputConnection();
     if (searching || ic == null) {
       delete();
@@ -1012,7 +1122,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   /** The copied text and pinned snippets. Text marked sensitive is never shown or pinned. */
   private void showClipboard(java.util.List<String> clips) {
-    ToolsPanel panel = new ToolsPanel(this, settings, 1);
+    ToolsPanel panel = new ToolsPanel(this, settings, 2);
     String current = readClipboardText();
     if (current != null && !current.isBlank() && !clips.contains(current)) {
       panel.add(shorten(current), () -> paste(current));
@@ -1031,6 +1141,23 @@ public final class KeyboardService extends InputMethodService implements Keyboar
         savePinned(next);
       });
     if (!clips.isEmpty()) panel.add(getString(R.string.pinned_hint), () -> {});
+    java.util.List<String> recent = settings.enabled("clipboard_history", true)
+        ? ClipHistory.texts(settings.text("clip_history", ""), System.currentTimeMillis())
+        : java.util.List.of();
+    for (String clip : recent)
+      if (!clips.contains(clip) && !clip.equals(current))
+        panel.add(shorten(clip), () -> paste(clip), () -> {
+          java.util.List<String> next = new java.util.ArrayList<>(clips);
+          next.add(0, clip);
+          while (next.size() > 4) next.remove(next.size() - 1);
+          savePinned(next);
+          showClipboard(next);
+        });
+    if (!recent.isEmpty())
+      panel.add(getString(R.string.clear_history), () -> {
+        settings.prefs.edit().remove("clip_history").apply();
+        showClipboard(clips);
+      });
     panel.add("ABC", () -> showLetters(true));
     present(panel);
   }
@@ -1091,6 +1218,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     endDictation();
     if (searching) return;
     if (value != null) {
+      if (commitKana(value)) return;
       composition.pick(value);
       return;
     }
@@ -1117,6 +1245,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       showEmoji();
       return;
     }
+    if (commitKana(null)) return;
     composition.finish();
     InputConnection ic = getCurrentInputConnection();
     EditorInfo info = getCurrentInputEditorInfo();
@@ -1132,6 +1261,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void emoji() {
     endDictation();
+    commitKana(null);
     if (!sensitive) {
       composition.finish();
       query = "";

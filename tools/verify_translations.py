@@ -23,5 +23,6 @@ ns = '{http://schemas.android.com/apk/res/android}'
 locales = {v.get(ns + 'name') for v in ET.parse(res / 'xml/locales_config.xml').getroot()}
 assert locales == {'en', 'hu', 'de', 'fr', 'es', 'it', 'pt-BR', 'pl', 'nl'}
 subtypes = [v.get(ns + 'languageTag') for v in ET.parse(res / 'xml/input_method.xml').getroot()]
-assert len(subtypes) == 9 and {tag.split('-')[0] for tag in subtypes} == {tag.split('-')[0] for tag in locales}
-print(f'Complete: {len(base)} translated strings in 9 interface languages; 9 Android input subtypes')
+typing_only = {'da', 'sv', 'nb', 'fi', 'is', 'ja'}
+assert len(subtypes) == 15 and {tag.split('-')[0] for tag in subtypes} == {tag.split('-')[0] for tag in locales} | typing_only
+print(f'Complete: {len(base)} translated strings in 9 interface languages; 15 Android input subtypes')

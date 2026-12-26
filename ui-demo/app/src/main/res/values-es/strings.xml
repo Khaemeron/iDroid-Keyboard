@@ -29,7 +29,7 @@
     <string name="privacy_title">"Privacidad y advertencias de Android"</string>
     <string name="privacy_short">"Escritura local, dictado externo y permisos"</string>
     <string name="development">"En desarrollo"</string>
-    <string name="development_summary">"Japonés, diseños nórdicos y más"</string>
+    <string name="development_summary">"Kanji y más autocorrección nórdica"</string>
     <string name="maintenance">"Mantenimiento"</string>
     <string name="maintenance_summary">"Historial y valores predeterminados"</string>
     <string name="autosaved">"Los cambios se guardan automáticamente"</string>
@@ -41,7 +41,7 @@
     <string name="suggestion_strip">"Barra de sugerencias"</string>
     <string name="show_suggestions">"Mostrar sugerencias sobre las teclas"</string>
     <string name="offer_clipboard">"Ofrecer texto copiado"</string>
-    <string name="suggestions_note">"Toca una sugerencia para insertarla con un espacio. Si se activa, el texto copiado válido puede pegarse durante 90 segundos. No se guarda un historial del portapapeles."</string>
+    <string name="suggestions_note">"Toca una sugerencia para insertarla con un espacio. Si se activa, el texto copiado válido puede pegarse durante 90 segundos. El historial del portapapeles es un ajuste aparte."</string>
     <string name="autocorrection">"Autocorrección"</string>
     <string name="conservative_correction">"Corrección prudente de palabras"</string>
     <string name="correction_note">"Corrige al escribir un espacio o puntuación. El primer borrado restaura la palabra original. Se desactiva en contraseñas, correos, URL y campos privados. Sin aprendizaje ni historial de escritura."</string>
@@ -103,11 +103,6 @@
     <string name="custom">"Personalizada"</string>
     <string name="import_font_note">"Importar archivo TTF u OTF"</string>
     <string name="pending_intro">"Estas funciones no están disponibles en esta versión"</string>
-    <string name="learning">"Aprendizaje"</string>
-    <string name="learning_note">"Aprender palabras nuevas automáticamente al escribir"</string>
-    <string name="more_features">"Más funciones"</string>
-    <string name="layouts_note">"Diseños japonés y nórdicos (danés, sueco, noruego, islandés, finés)"</string>
-    <string name="history_note">"Historial de elementos copiados recientemente"</string>
     <string name="maintenance_intro">"Los ajustes y emojis recientes se guardan en este dispositivo"</string>
     <string name="history">"Historial"</string>
     <string name="clear_recent">"Borrar emojis recientes"</string>
@@ -267,4 +262,12 @@
     <string name="corners_fit">"Ajustar a mi teléfono"</string>
     <string name="corners_slight">"Ligeramente redondeadas"</string>
     <string name="corners_round">"Redondeadas"</string>
+    <string name="learn_words">"Aprender palabras nuevas"</string>
+    <string name="forget_learned">"Olvidar palabras aprendidas"</string>
+    <string name="learned_forgotten">"Palabras aprendidas olvidadas"</string>
+    <string name="clipboard_history">"Historial del portapapeles"</string>
+    <string name="clipboard_history_note">"Guarda hasta 6 textos copiados durante una hora en este dispositivo. Se omite el texto marcado como sensible. Ábrelo desde Herramientas."</string>
+    <string name="clear_history">"Borrar historial"</string>
+    <string name="kanji_note">"Conversión a kanji"</string>
+    <string name="nordic_note">"Autocorrección (los diseños ya funcionan)"</string>
 </resources>

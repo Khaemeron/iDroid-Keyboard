@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Alpha 4: word learning, clipboard history, Japanese kana input and Danish, Swedish, Norwegian, Finnish and Icelandic layouts (autocorrect dictionaries for Danish and Swedish).
 - Alpha 3: the "In development" page lists only what is still missing.
 - Alpha 2: the version now comes from one place and goes up with every update.
 - Bottom corners setting (fits the phone by default) and a Duskwolf app icon.

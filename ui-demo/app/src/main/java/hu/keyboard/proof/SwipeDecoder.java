@@ -45,6 +45,8 @@ final class SwipeDecoder {
                     new InputStreamReader(
                         app.getAssets().open("swipe/" + language + ".txt"), StandardCharsets.UTF_8))) {
               LOADED.put(language, new SwipeDecoder(reader.lines().collect(java.util.stream.Collectors.toList())));
+            } catch (java.io.FileNotFoundException none) {
+              // No word list for this language: do not ask again.
             } catch (IOException failure) {
               REQUESTED.remove(language);
             }

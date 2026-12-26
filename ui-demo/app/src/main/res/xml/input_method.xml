@@ -11,4 +11,10 @@
     <subtype android:label="@string/language_pt" android:imeSubtypeLocale="pt_BR" android:languageTag="pt-BR" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
     <subtype android:label="@string/language_pl" android:imeSubtypeLocale="pl_PL" android:languageTag="pl-PL" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
     <subtype android:label="@string/language_nl" android:imeSubtypeLocale="nl_NL" android:languageTag="nl-NL" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_da" android:imeSubtypeLocale="da_DK" android:languageTag="da-DK" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_sv" android:imeSubtypeLocale="sv_SE" android:languageTag="sv-SE" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_nb" android:imeSubtypeLocale="nb_NO" android:languageTag="nb-NO" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_fi" android:imeSubtypeLocale="fi_FI" android:languageTag="fi-FI" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_is" android:imeSubtypeLocale="is_IS" android:languageTag="is-IS" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
+    <subtype android:label="@string/language_ja" android:imeSubtypeLocale="ja_JP" android:languageTag="ja-JP" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true"/>
 </input-method>
