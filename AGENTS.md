@@ -17,3 +17,5 @@
   rendering, a signed release or reproducible APKs without corresponding evidence.
 - Describe candidate changes in CHANGELOG.md and validation in docs/VALIDATION.md.
   Keep PRs focused and never commit unrelated local changes or production keys.
+
+Raise the Alpha number (`versionName`) and `versionCode` in `ui-demo/app/build.gradle` with every update.

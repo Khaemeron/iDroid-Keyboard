@@ -136,6 +136,15 @@ public final class SettingsActivity extends Activity {
     RIPPLE = 0x2affffff;
   }
 
+  /** The one place the version comes from is build.gradle. */
+  private String versionName() {
+    try {
+      return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+    } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+      return "";
+    }
+  }
+
   private void build() {
     palette();
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
@@ -179,7 +188,7 @@ public final class SettingsActivity extends Activity {
     brand.setLetterSpacing(.04f);
     moonGlow(brand);
     toolbar.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView version = text("Alpha 1", 12, SECONDARY, false);
+    TextView version = text(versionName(), 12, SECONDARY, false);
     version.setPadding(dp(10), dp(5), dp(10), dp(5));
     version.setBackground(shape(CARD, 8));
     toolbar.addView(version);
@@ -877,7 +886,7 @@ public final class SettingsActivity extends Activity {
                 }),
         true);
     note(
-        getString(R.string.version_privacy));
+        getString(R.string.version_privacy, versionName()));
   }
 
   private boolean selected() {
