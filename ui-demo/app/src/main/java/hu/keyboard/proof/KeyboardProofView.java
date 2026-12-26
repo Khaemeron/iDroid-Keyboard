@@ -1790,7 +1790,7 @@ public final class KeyboardProofView extends View {
 
   private void joinHalves() {
     toggleSplit();
-    KeySounds.play("snap", Math.max(.35f, settings.number("sound_volume", 30) / 100f));
+    KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 30) * 1.5f / 100f));
     performHapticFeedback(HapticFeedbackConstants.CONFIRM);
   }
 

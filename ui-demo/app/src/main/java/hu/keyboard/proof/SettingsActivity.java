@@ -585,7 +585,7 @@ public final class SettingsActivity extends Activity {
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
-    timing(getString(R.string.sound_volume), "sound_volume", 30, 5, 100, "%", getString(R.string.key_sound));
+    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", getString(R.string.key_sound));
     toggle(getString(R.string.vibration), "haptic", true);
     choice(getString(R.string.haptic_strength), "haptic_strength",
         new String[] {getString(R.string.system_default), getString(R.string.strength_light),
